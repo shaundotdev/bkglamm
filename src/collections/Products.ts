@@ -1,4 +1,10 @@
 import type { CollectionConfig } from "payload";
+import { revalidateCollection } from "@/hooks/revalidate";
+
+// Home and Shop show the product grid; each product also has its own page.
+const refreshPages = revalidateCollection(["/", "/shop"], (doc) =>
+  doc?.slug ? [`/shop/${doc.slug}`] : [],
+);
 
 export const Products: CollectionConfig = {
   slug: "products",
@@ -9,7 +15,9 @@ export const Products: CollectionConfig = {
   admin: {
     useAsTitle:    "name",
     defaultColumns: ["name", "category", "price", "status"],
-    description:   "Add products here. They appear on the storefront catalog grid automatically.",
+    group:         false, // listed by src/admin/SiteNav
+    description:   "Published products appear in the product grid on the home page and the Shop page, and each gets its own page at /shop/<slug>.",
+    preview:       (doc) => (doc?.slug ? `/shop/${doc.slug}` : "/shop"),
     listSearchableFields: ["name", "description"],
     pagination: {
       defaultLimit: 20,
@@ -134,7 +142,7 @@ export const Products: CollectionConfig = {
       label: "Tags",
       admin: {
         position: "sidebar",
-        description: "Optional tags for filtering (e.g. 'new', 'featured', 'sale')",
+        description: "Optional. Shown as small labels at the bottom of the product page (e.g. 'new', 'bridal').",
       },
       fields: [
         {
@@ -150,16 +158,8 @@ export const Products: CollectionConfig = {
       type: "textarea",
       label: "Short Description",
       admin: {
-        description: "Shown on the catalog grid card. Keep it under 120 characters.",
+        description: "Shown on the product card in the grid and under the price on the product page. Keep it under 120 characters.",
         rows: 3,
-      },
-    },
-    {
-      name: "details",
-      type: "richText",
-      label: "Full Product Details",
-      admin: {
-        description: "Shown on the product detail page. Supports formatting.",
       },
     },
 
@@ -172,7 +172,7 @@ export const Products: CollectionConfig = {
       min: 0,
       admin: {
         position: "sidebar",
-        description: "Set to 0 to mark as out of stock.",
+        description: "Shown on the product page as “N in stock”. Set to 0 to show “Out of stock”.",
       },
     },
 
@@ -184,7 +184,7 @@ export const Products: CollectionConfig = {
       defaultValue: false,
       admin: {
         position: "sidebar",
-        description: "Featured products appear first in the catalog grid.",
+        description: "Shown first in the product grid, with a Featured badge on the card and product page.",
       },
     },
 
@@ -208,6 +208,7 @@ export const Products: CollectionConfig = {
   ],
 
   hooks: {
+    ...refreshPages,
     beforeChange: [
       ({ data }) => {
         // Auto-generate slug if still missing at save time

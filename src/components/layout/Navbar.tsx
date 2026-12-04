@@ -4,15 +4,12 @@ import NavbarClient from "./NavbarClient";
 
 // Fallback data shown if the Navigation global hasn't been seeded yet
 const FALLBACK = {
-  logo: "Storefront",
+  logo: "bkglamm",
   links: [
-    { label: "Shop",       href: "/shop",       openInNewTab: false },
-    { label: "Categories", href: "/categories", openInNewTab: false },
-    { label: "About",      href: "/about",      openInNewTab: false },
-    { label: "Journal",    href: "/journal",    openInNewTab: false },
-    { label: "Contact",    href: "/contact",    openInNewTab: false },
+    { label: "Catalog", href: "/shop",  openInNewTab: false },
+    { label: "Profile", href: "/about", openInNewTab: false },
   ],
-  cta: { label: "Shop Now", href: "/shop" },
+  cta: { label: "Book Now", href: "/shop" },
 };
 
 async function getNavigation() {

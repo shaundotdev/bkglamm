@@ -3,7 +3,7 @@ import CatalogGrid from "@/components/sections/CatalogGrid";
 
 export const metadata: Metadata = {
   title: "Shop",
-  description: "Browse our full catalog of curated products.",
+  description: "Browse the bkglamm catalog and book your look.",
 };
 
 // Revalidate every 60 seconds so new products appear without a full redeploy

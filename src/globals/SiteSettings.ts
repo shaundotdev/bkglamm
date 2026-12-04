@@ -1,14 +1,20 @@
 import type { GlobalConfig } from "payload";
+import { ALL_PRODUCT_PAGES, revalidateGlobal } from "@/hooks/revalidate";
 
 const SiteSettings: GlobalConfig = {
   slug: "site-settings",
-  label: "Site Settings",
+  label: "Book Now button",
   admin: {
+    group: false, // listed by src/admin/SiteNav
     description:
-      "Global site-wide settings. WhatsApp number, contact details, and other configuration used across the site.",
+      "The WhatsApp number behind the Book Now button on every product page, and the WhatsApp button on the Contact page.",
+    preview: () => "/shop",
+  },
+  hooks: {
+    // Refresh the pages that show this as soon as it is saved.
+    afterChange: [revalidateGlobal(ALL_PRODUCT_PAGES, "/contact")],
   },
   fields: [
-    // ── WhatsApp ──────────────────────────────────────────────
     {
       name: "whatsappNumber",
       type: "text",
@@ -17,56 +23,36 @@ const SiteSettings: GlobalConfig = {
       defaultValue: "26771234567",
       admin: {
         description:
-          "Include country code, no + or spaces. Botswana example: 26771234567 (267 = country code, then your number). This is used for the 'Book Now' button on all product pages.",
+          "Include country code, no + or spaces. Botswana example: 26771234567 (267 = country code, then your number).",
       },
     },
 
-    // ── Contact ───────────────────────────────────────────────
+    // Nothing on the site reads the fields below yet: page titles are written into
+    // the code. Contact details live in the "Contact page" global.
+    // The collapsible only arranges the form; stored data is unchanged.
     {
-      name: "contactEmail",
-      type: "email",
-      label: "Contact Email",
+      type: "collapsible",
+      label: "Not shown on the site yet",
       admin: {
-        description: "Shown on the contact page and footer.",
+        initCollapsed: true,
+        description:
+          "Page titles and descriptions are currently written into the code, so changing these has no effect on the site. Contact details are edited on the Contact page.",
       },
-    },
-    {
-      name: "contactPhone",
-      type: "text",
-      label: "Contact Phone",
-      admin: {
-        description: "Display-only phone number shown on the contact page.",
-      },
-    },
-    {
-      name: "address",
-      type: "textarea",
-      label: "Physical Address",
-      admin: {
-        description: "Shown on the contact page.",
-        rows: 2,
-      },
-    },
-
-    // ── SEO defaults ──────────────────────────────────────────
-    {
-      name: "siteTitle",
-      type: "text",
-      label: "Default Site Title",
-      defaultValue: "Storefront",
-      admin: {
-        description: "Used as the default page title and in browser tabs.",
-      },
-    },
-    {
-      name: "siteDescription",
-      type: "textarea",
-      label: "Default Meta Description",
-      defaultValue: "A living catalog of products made for real life.",
-      admin: {
-        description: "Default description used in search engine results.",
-        rows: 2,
-      },
+      fields: [
+        {
+          name: "siteTitle",
+          type: "text",
+          label: "Default Site Title",
+          defaultValue: "bkglamm",
+        },
+        {
+          name: "siteDescription",
+          type: "textarea",
+          label: "Default Meta Description",
+          defaultValue: "get glamm'd up.",
+          admin: { rows: 2 },
+        },
+      ],
     },
   ],
 };

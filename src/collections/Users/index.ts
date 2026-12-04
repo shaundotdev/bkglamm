@@ -12,6 +12,8 @@ export const Users: CollectionConfig = {
     update: authenticated,
   },
   admin: {
+    group: false, // listed by src/admin/SiteNav
+    description: 'People who can log in to this admin. Not shown on the site.',
     defaultColumns: ['name', 'email'],
     useAsTitle: 'name',
   },

@@ -1,17 +1,25 @@
 import type { GlobalConfig } from "payload";
+import { EVERY_PAGE, revalidateGlobal } from "@/hooks/revalidate";
 
 const Navigation: GlobalConfig = {
   slug: "navigation",
-  label: "Navigation",
+  label: "Navigation bar",
   admin: {
-    description: "Manage the site navigation links. Changes here reflect on the live site immediately.",
+    group: false, // listed by src/admin/SiteNav
+    description:
+      "The bar across the top of every page: logo text on the left, menu links in the middle, button on the right.",
+    preview: () => "/",
+  },
+  hooks: {
+    // Refresh the pages that show this as soon as it is saved.
+    afterChange: [revalidateGlobal(EVERY_PAGE)],
   },
   fields: [
     {
       name: "logo",
       type: "text",
       label: "Site Name / Logo Text",
-      defaultValue: "Storefront",
+      defaultValue: "bkglamm",
       admin: { description: "The brand name shown in the top-left of the navbar." },
     },
     {
@@ -41,7 +49,7 @@ const Navigation: GlobalConfig = {
         {
           type: "row",
           fields: [
-            { name: "label", type: "text", label: "Button Label", defaultValue: "Shop Now", admin: { width: "50%" } },
+            { name: "label", type: "text", label: "Button Label", defaultValue: "Book Now", admin: { width: "50%" } },
             { name: "href",  type: "text", label: "Button URL",   defaultValue: "/shop",    admin: { width: "50%" } },
           ],
         },

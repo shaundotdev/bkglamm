@@ -87,12 +87,12 @@ export default async function ProductPage({
     <main className="min-h-screen pt-28 pb-24" style={{ background: "#0e0b08" }}>
       <div className="max-w-6xl mx-auto px-6 lg:px-10">
         {/* Back link – pure CSS hover (no event handlers) */}
-        <a
+        <Link
           href="/shop"
           className="inline-flex items-center gap-2 font-body text-[0.75rem] tracking-widest uppercase mb-12 transition-colors hover-gold-back"
         >
           ← Back to catalog
-        </a>
+        </Link>
 
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-start">
           {/* Images */}

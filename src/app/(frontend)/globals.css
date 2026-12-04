@@ -1,135 +1,176 @@
-@import 'tailwindcss';
-@import 'tw-animate-css';
+@import "tailwindcss";
 
-@config '../../../tailwind.config.mjs';
-
-@custom-variant dark (&:is([data-theme='dark'] *));
-@custom-variant sm (@media (width >= theme(--breakpoint-sm)));
-@custom-variant md (@media (width >= theme(--breakpoint-md)));
-@custom-variant lg (@media (width >= theme(--breakpoint-lg)));
-@custom-variant xl (@media (width >= theme(--breakpoint-xl)));
-@custom-variant 2xl (@media (width >= theme(--breakpoint-2xl)));
-
-@layer base {
-  h1, h2, h3, h4, h5, h6 {
-    font-weight: unset;
-    font-size: unset;
-  }
-}
-
-@plugin "@tailwindcss/typography";
-
+/* ── BKGlamm theme tokens ────────────────────────────────────── */
 @theme {
-  --breakpoint-sm: 40rem;
-  --breakpoint-md: 48rem;
-  --breakpoint-lg: 64rem;
-  --breakpoint-xl: 80rem;
-  --breakpoint-2xl: 86rem;
-  --font-mono: var(--font-geist-mono);
-  --font-sans: var(--font-geist-sans);
+  --font-display: 'Cormorant Garamond', serif;
+  --font-body:    'Outfit', sans-serif;
+
+  --color-bg:           #0e0b08;
+  --color-surface:      #1a1510;
+  --color-surface-alt:  #221c14;
+  --color-surface-card: #1f1810;
+  --color-border:       #2e2419;
+  --color-border-light: #3d3020;
+  --color-gold:         #c9a96e;
+  --color-gold-muted:   #8a6e3e;
+  --color-gold-subtle:  #3d2e18;
+  --color-text:         #f0e6d3;
+  --color-text-muted:   #9a8470;
+  --color-text-faint:   #5a4e42;
 }
 
-@layer utilities {
-  .container {
-    width: 100%;
-    margin-inline: auto;
-    padding-inline: 1rem;
-  }
-  @variant sm { .container { max-width: var(--breakpoint-sm); } }
-  @variant md { .container { max-width: var(--breakpoint-md); padding-inline: 2rem; } }
-  @variant lg { .container { max-width: var(--breakpoint-lg); } }
-  @variant xl { .container { max-width: var(--breakpoint-xl); } }
-  @variant 2xl { .container { max-width: var(--breakpoint-2xl); } }
-}
-
-/* ── AURORA BACKGROUND (replaces dark brown) ────────────────── */
 :root {
-  --aurora-1: #0f2b3d;
-  --aurora-2: #373a1e;
-  --aurora-3: #1e3a2f;
-  --aurora-4: #3d301e;
+  --bg:          #0e0b08;
+  --surface:     #1a1510;
+  --border:      #2e2419;
+  --gold:        #c9a96e;
+  --gold-muted:  #8a6e3e;
+  --gold-subtle: #3d2e18;
+  --text:        #f0e6d3;
+  --text-muted:  #9a8470;
+  --text-faint:  #5a4e42;
 }
 
+/* ── Base resets ─────────────────────────────────────────────── */
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
+
   body {
-    background: radial-gradient(circle at 20% 30%, var(--aurora-1), var(--aurora-2), var(--aurora-3), var(--aurora-4));
-    background-size: 200% 200%;
-    animation: auroraFlow 18s ease infinite;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    color: rgba(245, 220, 160, 0.92);
+    background-color: #0e0b08;
+    color: #f0e6d3;
+    font-family: var(--font-body);
+    line-height: 1.6;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    line-height: 1.1;
+    color: #f0e6d3;
+  }
+
+  button { cursor: pointer; border: none; background: none; }
+
+  :focus-visible {
+    outline: 1.5px solid #c9a96e;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  :focus:not(:focus-visible) { outline: none; }
+
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: #0e0b08; }
+  ::-webkit-scrollbar-thumb { background: #2e2419; border-radius: 9999px; }
+  ::-webkit-scrollbar-thumb:hover { background: #3d2e18; }
+
+  img, video { max-width: 100%; height: auto; display: block; }
+  a { color: inherit; text-decoration: none; }
+
+  ::selection { background: #3d2e18; color: #c9a96e; }
+}
+
+/* ── Utility classes ─────────────────────────────────────────── */
+@layer utilities {
+
+  /* Glass — warm dark */
+  .glass {
+    background: rgba(14, 11, 8, 0.75);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(201, 169, 110, 0.15);
+  }
+
+  /* Nav links */
+  .hover-gold {
+    color: #9a8470;
+    transition: color 0.2s;
+  }
+  .hover-gold:hover { color: #c9a96e; }
+
+  /* Footer links */
+  .hover-gold-muted {
+    color: #9a8470;
+    transition: color 0.2s;
+  }
+  .hover-gold-muted:hover { color: #c9a96e; }
+
+  /* Faint links (back arrows, bottom bar) */
+  .hover-gold-faint {
+    color: #5a4e42;
+    transition: color 0.2s;
+  }
+  .hover-gold-faint:hover { color: #9a8470; }
+
+  /* Gold outlined pill button */
+  .btn-gold-outline {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #c9a96e;
+    border: 1px solid rgba(201, 169, 110, 0.4);
+    background: transparent;
+    padding: 0.7rem 1.8rem;
+    border-radius: 9999px;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .btn-gold-outline:hover {
+    background: rgba(201, 169, 110, 0.08);
+    border-color: rgba(201, 169, 110, 0.7);
+  }
+
+  /* Pillar cards */
+  .card-warm {
+    background: #1a1510;
+    border: 1px solid #2e2419;
+    border-radius: 1rem;
+    transition: border-color 0.2s;
+  }
+  .card-warm:hover { border-color: #3d3020; }
+
+  /* Social icon links */
+  .hover-social {
+    color: #5a4e42;
+    transition: color 0.2s;
+  }
+  .hover-social:hover { color: #c9a96e; }
+
+  /* Scrollbar hide */
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+
+  /* ── Back link hover (gold) ── */
+  .hover-gold-back {
+    color: #5a4e42;
+    transition: color 0.2s;
+  }
+  .hover-gold-back:hover {
+    color: #c9a96e;
   }
 }
 
-@keyframes auroraFlow {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+/* ── Animations ──────────────────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
-/* Keep existing gold/melanin CSS variables for other elements */
-:root {
-  --background: oklch(14% 0.04 45deg); /* fallback, not used for body bg anymore */
-  --foreground: oklch(88% 0.08 72deg);
-  --card: oklch(17% 0.05 42deg);
-  --card-foreground: oklch(88% 0.08 72deg);
-  --popover: oklch(14% 0.04 45deg);
-  --popover-foreground: oklch(88% 0.08 72deg);
-  --primary: oklch(72% 0.14 72deg);
-  --primary-foreground: oklch(14% 0.04 45deg);
-  --secondary: oklch(22% 0.06 44deg);
-  --secondary-foreground: oklch(85% 0.08 70deg);
-  --muted: oklch(20% 0.05 43deg);
-  --muted-foreground: oklch(58% 0.07 65deg);
-  --accent: oklch(72% 0.16 76deg);
-  --accent-foreground: oklch(14% 0.04 45deg);
-  --destructive: oklch(57.7% 0.245 27.325deg);
-  --destructive-foreground: oklch(57.7% 0.245 27.325deg);
-  --border: oklch(28% 0.07 46deg);
-  --input: oklch(24% 0.06 44deg);
-  --ring: oklch(60% 0.12 70deg);
-  --radius: 0.625rem;
-  --sidebar: oklch(16% 0.05 44deg);
-  --sidebar-foreground: oklch(85% 0.08 70deg);
-  --sidebar-primary: oklch(72% 0.14 72deg);
-  --sidebar-primary-foreground: oklch(14% 0.04 45deg);
-  --sidebar-accent: oklch(22% 0.06 44deg);
-  --sidebar-accent-foreground: oklch(85% 0.08 70deg);
-  --sidebar-border: oklch(28% 0.07 46deg);
-  --sidebar-ring: oklch(60% 0.12 70deg);
-  --success: oklch(62% 0.1 155deg);
-  --warning: oklch(78% 0.12 75deg);
-  --error: oklch(60% 0.18 25deg);
-}
-
-[data-theme='dark'] {
-  /* Keep dark theme overrides but aurora will still show */
-  --background: oklch(11% 0.04 42deg);
-  --foreground: oklch(88% 0.08 72deg);
-  /* ... rest unchanged */
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-border: var(--border);
-  --color-success: var(--success);
-  --color-warning: var(--warning);
-  --color-error: var(--error);
-}
-
-html {
-  opacity: 0;
-}
-html[data-theme='dark'],
-html[data-theme='light'] {
-  opacity: initial;
-}
+.animate-fade-up { animation: fadeUp 0.6s ease forwards; }
+.animate-fade-in { animation: fadeIn 0.4s ease forwards; }
+.delay-100 { animation-delay: 100ms; }
+.delay-200 { animation-delay: 200ms; }
+.delay-300 { animation-delay: 300ms; }
+.delay-400 { animation-delay: 400ms; }
+.delay-500 { animation-delay: 500ms; }

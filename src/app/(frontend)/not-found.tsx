@@ -24,7 +24,7 @@ export default function NotFound() {
           Page not found
         </h1>
         <p className="font-body text-base leading-relaxed max-w-sm mx-auto" style={{ color: "#9a8470" }}>
-          The page you're looking for doesn't exist or has been moved.
+          The page you’re looking for doesn’t exist or has been moved.
         </p>
         <div className="flex items-center justify-center gap-4 pt-2">
           <Link

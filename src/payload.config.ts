@@ -1,47 +1,50 @@
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
-import Navigation  from './globals/Navigation'
-import HomepageHero from './globals/HomepageHero'
-import SiteFooter   from './globals/SiteFooter'
-import AboutPage    from './globals/AboutPage'
-import SiteSettings from './globals/SiteSettings'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import sharp from 'sharp'
 import path from 'path'
-import { buildConfig, PayloadRequest } from 'payload'
+import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 
 import { Categories } from './collections/Categories'
-import { Media }       from './collections/Media'
-import { Pages }       from './collections/Pages'
-import { Posts }       from './collections/Posts'
-import { Users }       from './collections/Users'
-import { Products }    from './collections/Products'
-import { Footer }      from './Footer/config'
-import { Header }      from './Header/config'
-import { plugins }     from './plugins'
-import { defaultLexical }   from '@/fields/defaultLexical'
+import { Media } from './collections/Media'
+import { Products } from './collections/Products'
+import { Users } from './collections/Users'
+import Navigation from './globals/Navigation'
+import HomepageHero from './globals/HomepageHero'
+import AboutPage from './globals/AboutPage'
+import ContactPage from './globals/ContactPage'
+import SiteFooter from './globals/SiteFooter'
+import SiteSettings from './globals/SiteSettings'
+import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
 
 const filename = fileURLToPath(import.meta.url)
-const dirname  = path.dirname(filename)
+const dirname = path.dirname(filename)
 
 export default buildConfig({
   admin: {
+    // The sidebar and dashboard follow the website's layout (see src/admin/siteMap.ts).
+    // Collections and globals set `admin.group: false` so they aren't listed twice.
     components: {
-      beforeLogin:     ['@/components/BeforeLogin'],
-      beforeDashboard: ['@/components/BeforeDashboard'],
+      beforeNavLinks: ['@/admin/SiteNav'],
+    },
+    // Show the site map instead of Payload's default collection cards.
+    // (Payload marks the dashboard widgets API as experimental.)
+    dashboard: {
+      widgets: [
+        {
+          slug: 'site-map',
+          label: 'Your website',
+          Component: '@/admin/SiteMapDashboard',
+          minWidth: 'full',
+        },
+      ],
+      defaultLayout: [{ widgetSlug: 'site-map', width: 'full' }],
     },
     importMap: {
       baseDir: path.resolve(dirname),
     },
     user: Users.slug,
-    livePreview: {
-      breakpoints: [
-        { label: 'Mobile',  name: 'mobile',  width: 375,  height: 667  },
-        { label: 'Tablet',  name: 'tablet',  width: 768,  height: 1024 },
-        { label: 'Desktop', name: 'desktop', width: 1440, height: 900  },
-      ],
-    },
   },
   editor: defaultLexical,
   db: sqliteAdapter({
@@ -49,20 +52,15 @@ export default buildConfig({
       url: process.env.DATABASE_URL || '',
       authToken: process.env.DATABASE_AUTH_TOKEN,
     },
+    // In dev, Payload rewrites the database to match the config ("push"). Only allow
+    // that for a local SQLite file, never for a remote database such as Turso:
+    // those change only through migrations (`npm run migrate`, see README).
+    push: (process.env.DATABASE_URL || '').startsWith('file:'),
   }),
-  collections: [Pages, Posts, Media, Categories, Users, Products],
+  collections: [Products, Categories, Media, Users],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [
-    Header,
-    Footer,
-    Navigation,
-    HomepageHero,
-    SiteFooter,
-    AboutPage,
-    SiteSettings,
-  ],
+  globals: [Navigation, HomepageHero, AboutPage, ContactPage, SiteFooter, SiteSettings],
   plugins: [
-    ...plugins,
     vercelBlobStorage({
       enabled: true,
       collections: {
@@ -75,17 +73,5 @@ export default buildConfig({
   sharp,
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
-  },
-  jobs: {
-    access: {
-      run: ({ req }: { req: PayloadRequest }): boolean => {
-        if (req.user) return true
-        const secret = process.env.CRON_SECRET
-        if (!secret) return false
-        const authHeader = req.headers.get('authorization')
-        return authHeader === `Bearer ${secret}`
-      },
-    },
-    tasks: [],
   },
 })

@@ -7,23 +7,24 @@ import Link from "next/link";
 export const revalidate = 60;
 
 const FALLBACK = {
-  hero: { eyebrow: "Our story", headline: "We curate what matters.", subtext: "We started with a simple belief — that great beauty shouldn't be hard to find.", image: null },
+  hero: { eyebrow: "Our story", headline: "Beauty that sees you", subtext: "At bkglamm, beauty isn't about covering up — it's about showing up. Every client who walks through the door is met with the same thing: undivided attention, honest care, and hands that know what they're doing. No shortcuts. No settling. Just results that make you want to look in the mirror twice.", image: null },
   mission: {
-    label: "What we believe",
-    statement: "Our mission is to make every client feel like the best version of themselves.",
+    label: "This is only the beginning",
+    statement: "Every client served is a lesson. Every booking is practice for something larger. The vision goes beyond a single chair in a single room. bkglamm is doing what it's always done — making people feel exactly like themselves, beautifully so.",
     pillars: [
-      { title: "Craft over shortcuts", description: "Every technique is practised, refined, and taken seriously." },
-      { title: "You, amplified",       description: "We enhance your natural beauty — not replace it."           },
-      { title: "Built on trust",       description: "When you sit in our chair, you're not a booking. You're a person." },
+      { title: "Every client is a lesson",                    description: "" },
+      { title: "Every booking is for something larger",       description: "" },
+      { title: "We make people feel exactly like themselves", description: "" },
     ],
   },
   stats: [
-    { value: "500+", label: "Clients served"      },
-    { value: "3+",   label: "Years running"       },
-    { value: "100%", label: "Quality guaranteed"  },
+    { value: "2+",   label: "Years of experience"       },
+    { value: "100+", label: "Clients"                   },
+    { value: "2K+",  label: "Followers on social media" },
+    { value: "30K+", label: "Social media impressions"  },
   ],
-  team: { label: "The people behind it", headline: "Built by a small team with big taste.", members: [] },
-  cta:  { headline: "Ready for your glow-up?", subtext: "Book your appointment via WhatsApp.", buttonLabel: "Book now", buttonHref: "/shop" },
+  team: { label: "The people behind it", headline: "Meet the team", members: [] },
+  cta:  { headline: "Ready to become a bk babe?", subtext: "Select your look and book today.", buttonLabel: "Book now", buttonHref: "/shop" },
 };
 
 async function getAboutData() {
@@ -61,7 +62,7 @@ async function getAboutData() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: "About", description: "Learn about BKGlamm and what we stand for." };
+  return { title: "About", description: "Learn about bkglamm and what we stand for." };
 }
 
 export default async function AboutPage() {
@@ -138,7 +139,7 @@ export default async function AboutPage() {
               className="font-display font-normal leading-snug"
               style={{ fontSize: "clamp(1.5rem, 3vw, 2.2rem)", color: "#f0e6d3" }}
             >
-              "{mission.statement}"
+              “{mission.statement}”
             </blockquote>
           </div>
 

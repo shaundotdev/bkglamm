@@ -16,14 +16,17 @@ function SocialIcon({ platform }: { platform: string }) {
 }
 
 const FALLBACK = {
-  brandName: "bkglamm", tagline: "Beauty made for you.",
+  brandName: "bkglamm", tagline: "get glamm'd up.",
   copyrightText: "All rights reserved.",
   columns: [
-    { heading: "Services", links: [{ label: "All looks", href: "/shop", openInNewTab: false }, { label: "Book now", href: "/contact", openInNewTab: false }] },
-    { heading: "Company",  links: [{ label: "About", href: "/about", openInNewTab: false }, { label: "Contact", href: "/contact", openInNewTab: false }] },
-    { heading: "Legal",    links: [{ label: "Privacy Policy", href: "/privacy", openInNewTab: false }, { label: "Terms", href: "/terms", openInNewTab: false }] },
+    { heading: "Work",       links: [{ label: "Catalog",  href: "/shop",  openInNewTab: false }] },
+    { heading: "Learn More", links: [{ label: "About Us", href: "/about", openInNewTab: false }] },
   ],
-  socials: [], bottomLinks: [],
+  socials: [
+    { platform: "instagram", url: "https://www.instagram.com/bkglamm/" },
+    { platform: "tiktok",    url: "https://www.tiktok.com/@bkglamm" },
+  ],
+  bottomLinks: [],
 };
 
 async function getFooterData() {

@@ -1,10 +1,6 @@
 import type { CollectionConfig } from 'payload'
+import { EVERY_PAGE, revalidateCollection } from '@/hooks/revalidate'
 
-import {
-  FixedToolbarFeature,
-  InlineToolbarFeature,
-  lexicalEditor,
-} from '@payloadcms/richtext-lexical'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
@@ -16,26 +12,24 @@ const dirname = path.dirname(filename)
 
 export const Media: CollectionConfig = {
   slug: 'media',
-  folders: true,
+  labels: { singular: 'File', plural: 'Media library' },
+  admin: {
+    group: false, // listed by src/admin/SiteNav
+    description:
+      'Every uploaded image and video. Pick files from here in the hero background, product images, about page and team photos.',
+  },
   access: {
     create: authenticated,
     delete: authenticated,
     read: anyone,
     update: authenticated,
   },
+  // Files can appear anywhere (hero, products, about page), so refresh every page.
+  hooks: revalidateCollection([EVERY_PAGE]),
   fields: [
     {
       name: 'alt',
       type: 'text',
-    },
-    {
-      name: 'caption',
-      type: 'richText',
-      editor: lexicalEditor({
-        features: ({ rootFeatures }) => {
-          return [...rootFeatures, FixedToolbarFeature(), InlineToolbarFeature()]
-        },
-      }),
     },
   ],
   upload: {

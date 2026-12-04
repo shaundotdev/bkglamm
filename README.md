@@ -12,11 +12,11 @@ Live storefront with a WhatsApp booking flow, a CMS-driven product catalog, and 
 
 ### Key features
 
-- **CMS-driven everything** — hero, navbar, footer, about page, and product catalog are all controlled from the admin panel
+- **CMS-driven everything** — navbar, hero, product catalog, about page, contact page and footer are all controlled from the admin panel
+- **Admin laid out like the site** — the admin sidebar and dashboard follow the website from top to bottom, so it's clear which part of the site each edit changes
 - **WhatsApp booking** — "Book Now" on every product page opens WhatsApp with a pre-filled message containing the product name, price, and link
-- **Offset product grid** — two-column staggered layout with warm dark aesthetics matching the brand
+- **Instant updates** — saving in the admin refreshes the affected pages right away, no redeploy needed
 - **Video / image hero** — background media is swappable from the admin with overlay intensity control
-- **Revalidation** — pages revalidate every 60 seconds so content changes go live without a redeploy
 
 ---
 
@@ -24,13 +24,14 @@ Live storefront with a WhatsApp booking flow, a CMS-driven product catalog, and 
 
 | Layer | Technology |
 |---|---|
-| Framework | Next.js 15 (App Router) |
+| Framework | Next.js 16 (App Router) |
 | CMS | Payload CMS 3 |
-| Database | SQLite (dev) / PostgreSQL (production) |
+| Database | SQLite file (local) / Turso (production) |
+| Media storage | Vercel Blob |
 | Styling | Tailwind CSS v4 |
 | Fonts | Cormorant Garamond + Outfit (Google Fonts) |
 | Language | TypeScript |
-| Deployment | Vercel (frontend) + Neon / Supabase (database) |
+| Deployment | Vercel |
 
 ---
 
@@ -39,37 +40,30 @@ Live storefront with a WhatsApp booking flow, a CMS-driven product catalog, and 
 ```
 src/
 ├── app/
-│   ├── (frontend)/         # Public-facing pages
-│   │   ├── page.tsx        # Homepage (hero + catalog grid)
-│   │   ├── shop/           # Catalog page + [slug] product detail
-│   │   ├── about/          # About page
-│   │   └── layout.tsx      # Frontend layout (includes footer)
-│   ├── layout.tsx          # Root layout (fonts, navbar, globals)
-│   ├── globals.css         # Tailwind v4 + BKGlamm theme tokens
-│   └── not-found.tsx       # 404 page
-├── collections/
-│   └── Products.ts         # Products collection (name, images, price, stock, category)
-├── globals/
-│   ├── Navigation.ts       # Navbar links + CTA
-│   ├── HomepageHero.ts     # Hero headline, badge, CTAs, background media
-│   ├── SiteFooter.ts       # Footer columns, socials, bottom bar
-│   ├── AboutPage.ts        # About page sections (hero, stats, mission, team, CTA)
-│   └── SiteSettings.ts     # WhatsApp number + contact details
-├── components/
-│   ├── layout/
-│   │   ├── Navbar.tsx      # Server component — fetches nav data
-│   │   ├── NavbarClient.tsx# Client component — scroll/mobile behaviour
-│   │   └── Footer.tsx      # Server component — fetches footer data
-│   ├── sections/
-│   │   ├── Hero.tsx        # Server component — fetches hero data
-│   │   ├── HeroClient.tsx  # Client component — parallax / video
-│   │   └── CatalogGrid.tsx # Server component — fetches + renders products
-│   └── ui/
-│       └── BookNowButton.tsx # Client component — WhatsApp deep link
-├── lib/
-│   └── utils.ts            # cn() helper (clsx + tailwind-merge)
-└── types/
-    └── index.ts            # Product, Category, Cart, User types
+│   ├── (frontend)/             # The website
+│   │   ├── layout.tsx          # Site root layout (fonts, navbar, footer, globals.css)
+│   │   ├── page.tsx            # Home (hero + product grid)
+│   │   ├── shop/               # Catalog page + [slug] product page
+│   │   ├── about/              # About page
+│   │   ├── contact/            # Contact page + message form
+│   │   └── not-found.tsx       # 404 page
+│   └── (payload)/              # The admin (Payload's own root layout)
+├── admin/
+│   ├── siteMap.ts              # The site, top to bottom: drives the admin sidebar + dashboard
+│   ├── SiteNav.tsx             # Admin sidebar
+│   └── SiteMapDashboard.tsx    # Admin dashboard
+├── collections/                # Products, Categories, Media, Users
+├── globals/                    # One per page or shared part of the site
+│   ├── Navigation.ts           # Navbar (every page)
+│   ├── HomepageHero.ts         # Home page hero
+│   ├── AboutPage.ts            # About page sections
+│   ├── ContactPage.ts          # Contact page
+│   ├── SiteFooter.ts           # Footer (every page)
+│   └── SiteSettings.ts         # WhatsApp number for the Book Now buttons
+├── hooks/
+│   └── revalidate.ts           # Refreshes affected pages when content is saved
+├── migrations/                 # Database schema changes, applied with `npm run migrate`
+└── components/                 # Navbar, footer, hero, product grid, Book Now button
 ```
 
 ---
@@ -78,9 +72,8 @@ src/
 
 ### Prerequisites
 
-- Node.js v18+
+- Node.js 20.9+
 - Git Bash (Windows) or any Unix terminal
-- A PostgreSQL database (see [Neon](https://neon.tech) for a free hosted option)
 
 ### 1. Clone the repo
 
@@ -97,28 +90,13 @@ npm install
 
 ### 3. Set up environment variables
 
-Copy the example file and fill in your values:
-
 ```bash
-cp .env.example .env.local
+cp .env.example .env
 ```
 
-```env
-# .env.local
-
-# Database — SQLite for local dev
-DATABASE_URL=file:./database.db
-
-# Switch to PostgreSQL for production:
-# DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DATABASE
-
-# Payload secret — generate with:
-# node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-PAYLOAD_SECRET=your_secret_here
-
-# App URL
-NEXT_PUBLIC_SERVER_URL=http://localhost:3000
-```
+Then fill in `.env`. For local development you only need a `PAYLOAD_SECRET`: the
+database is a local SQLite file (`DATABASE_URL=file:./database.db`) that is created
+automatically. `.env` is ignored by git — never commit real secrets.
 
 ### 4. Run the dev server
 
@@ -126,59 +104,92 @@ NEXT_PUBLIC_SERVER_URL=http://localhost:3000
 npm run dev
 ```
 
-- Storefront → ([http://localhost:3000](https://bkglamm.vercel.app/))
-- Admin panel → ([http://localhost:3000/admin](https://bkglamm.vercel.app/admin)) 
+- Website → http://localhost:3000
+- Admin panel → http://localhost:3000/admin
 
-Create your first admin user when prompted on the admin first run.
+Create your first admin user when prompted on the admin's first run.
 
 ---
 
 ## CMS usage
 
-### Adding products
+The admin sidebar and dashboard are arranged like the website: header, each page
+in turn, then the footer. Every editor says where its content appears, and its
+tabs follow the page from top to bottom. The **↗** button opens that page on the site.
 
-1. Go to **Admin → Products → Create New**
-2. Fill in name, images, price, category, description
-3. Set **Status → Published**
-4. Save — the product appears on the storefront immediately
+| To change | Go to |
+|---|---|
+| Logo text, menu links, navbar button | **Header → Navigation bar** |
+| Home page hero (text, buttons, background) | **Home page → Hero** |
+| Products (grid on Home and Shop, product pages) | **Shop & product pages → Products** — set **Status → Published** to show one |
+| Category labels on products | **Shop & product pages → Categories** |
+| WhatsApp number for Book Now | **Shop & product pages → Book Now button** (country code + number, no `+` or spaces, e.g. `26771234567`) |
+| About page | **About page** |
+| Contact details, map, message form | **Contact page** |
+| Footer | **Footer** |
+| Images and videos | **Files & accounts → Media library** |
 
-### Editing the homepage hero
+**Contact form:** the message form needs a free [Web3Forms](https://web3forms.com)
+access key (Contact page → Message form). Until one is set, a WhatsApp button is
+shown instead.
 
-Go to **Admin → Homepage Hero** to change:
-- Headline text
-- Pill badge
-- Background type (gradient / image / video)
-- Overlay intensity
-- CTA button labels and links
+**Adding a page or section to the site?** Add it to `src/admin/siteMap.ts` so it
+shows up in the admin sidebar and dashboard.
 
-### Updating navigation
+---
 
-Go to **Admin → Navigation** to add, remove, or reorder nav links and update the CTA button.
+## Changing the database schema
 
-### WhatsApp booking number
+The schema is defined by the collections and globals in code. How it reaches a
+database depends on which database it is:
 
-Go to **Admin → Site Settings** and update the **WhatsApp Number** field.  
-Format: country code + number, no `+` or spaces.  
-Botswana example: `26771234567`
+- **Local SQLite file:** in `npm run dev`, Payload updates the schema automatically
+  ("push"). Nothing to do. If push fails with "index … already exists" (it can when a
+  field's default value changes), stop the server, rename `database.db` as a backup,
+  run `npm run migrate` to rebuild it, and start again.
+- **Turso (production) or any remote database:** push is disabled (see
+  `push` in `src/payload.config.ts`), so the dev server can never change it by
+  accident. Remote databases change only through migrations.
+
+After changing fields, collections or globals:
+
+```bash
+npm run migrate:create my_change   # writes src/migrations/<date>_my_change.ts
+```
+
+Read the generated file before using it. SQLite drops a column by rebuilding its
+table; make sure `PRAGMA foreign_keys=OFF` wraps the whole migration, or rebuilding a
+table can clear rows that reference it (see the note at the top of
+`20261204_120859_remove_unused_features.ts`). If the command stops to ask whether a
+table was renamed, split the change into two migrations (removals first, then
+additions). Commit the migration with the code change.
+
+To apply migrations to production, point `DATABASE_URL` and `DATABASE_AUTH_TOKEN`
+at it in your shell (not in a committed file) and run:
+
+```bash
+npm run migrate:status   # what has run, what is pending
+npm run migrate          # run the pending ones
+```
+
+Run this before (or right after) deploying code that needs the new schema.
+
+**First time on an existing database:** if the database was originally set up by
+running `npm run dev` against it, `migrate:status` will show the first migration
+(`20260504_104834`) as not run even though its tables exist. Running it would fail
+with "table already exists". Record it as done instead, once, then run `migrate`:
+
+```sql
+INSERT INTO payload_migrations (name, batch, updated_at, created_at)
+VALUES ('20260504_104834', 1, datetime('now'), datetime('now'));
+```
+
+(Turso dashboard → your database → SQL console, or `turso db shell <database>`.)
+Back up the database first (Turso dashboard → Backups, or `turso db shell <db> .dump > backup.sql`).
 
 ---
 
 ## Deployment
-
-### Database
-
-For production, switch to PostgreSQL. Get a free database at [neon.tech](https://neon.tech) or [supabase.com](https://supabase.com), then update `DATABASE_URL` in your environment variables.
-
-In `src/payload.config.ts`, swap the adapter:
-
-```ts
-// Install: npm install @payloadcms/db-postgres
-import { postgresAdapter } from '@payloadcms/db-postgres'
-
-db: postgresAdapter({
-  pool: { connectionString: process.env.DATABASE_URL }
-})
-```
 
 ### Vercel
 
@@ -187,13 +198,16 @@ npm install -g vercel
 vercel
 ```
 
-Set `DATABASE_URL`, `PAYLOAD_SECRET`, and `NEXT_PUBLIC_SERVER_URL` in the Vercel dashboard under **Settings → Environment Variables**.
+Set these in the Vercel dashboard under **Settings → Environment Variables**:
+`DATABASE_URL`, `DATABASE_AUTH_TOKEN`, `PAYLOAD_SECRET`, `NEXT_PUBLIC_SERVER_URL`,
+`BLOB_READ_WRITE_TOKEN`. See `.env.example` for what each one is.
 
 ---
 
 ## Design system
 
-All colours are defined as CSS custom properties in `globals.css`:
+All colours are defined in `src/app/(frontend)/globals.css`, as CSS custom
+properties and as Tailwind theme tokens (`bg-surface`, `text-gold`, …):
 
 | Token | Value | Usage |
 |---|---|---|
@@ -211,10 +225,14 @@ All colours are defined as CSS custom properties in `globals.css`:
 ## Scripts
 
 ```bash
-npm run dev        # Start development server
-npm run build      # Production build
-npm run start      # Start production server
-npm run lint       # Run ESLint
+npm run dev               # Start development server
+npm run build             # Production build
+npm run start             # Start production server
+npm run lint              # Run ESLint
+npm run migrate:create    # Create a migration from schema changes
+npm run migrate:status    # Show which migrations have run
+npm run migrate           # Run pending migrations
+npm run generate:types    # Regenerate src/payload-types.ts after schema changes
 ```
 
 ---

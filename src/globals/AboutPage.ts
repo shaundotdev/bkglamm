@@ -1,241 +1,247 @@
 import type { GlobalConfig } from "payload";
+import { revalidateGlobal } from "@/hooks/revalidate";
 
+// Each tab is one section of /about, in the order they appear on the page.
+// Named tabs store data exactly like the groups they replaced (hero.*, mission.*, ...),
+// so existing content is unchanged.
 const AboutPage: GlobalConfig = {
   slug: "about-page",
-  label: "About Page",
+  label: "About page",
   admin: {
-    description:
-      "Controls all content on the /about page. Edit each section independently.",
+    group: false, // listed by src/admin/SiteNav
+    description: "Everything on the /about page. Tabs follow the page from top to bottom.",
+    preview: () => "/about",
+  },
+  hooks: {
+    // Refresh the pages that show this as soon as it is saved.
+    afterChange: [revalidateGlobal("/about")],
   },
   fields: [
-    // ── Hero section ──────────────────────────────────────────
     {
-      name: "hero",
-      type: "group",
-      label: "Hero Section",
-      fields: [
+      type: "tabs",
+      tabs: [
         {
-          name: "eyebrow",
-          type: "text",
-          label: "Eyebrow Text",
-          defaultValue: "Our story",
-          admin: {
-            description: "Small uppercase label above the headline.",
-          },
-        },
-        {
-          name: "headline",
-          type: "text",
-          label: "Headline",
-          required: true,
-          defaultValue: "We curate what matters.",
-          admin: {
-            description: "Large display headline. Keep under 6 words.",
-          },
-        },
-        {
-          name: "subtext",
-          type: "textarea",
-          label: "Subtext",
-          defaultValue:
-            "We started with a simple belief — that great products shouldn't be hard to find. So we built a catalog that does the searching for you.",
-          admin: { rows: 3 },
-        },
-        {
-          name: "image",
-          type: "upload",
-          relationTo: "media",
-          label: "Hero Image",
-          admin: {
-            description: "Full-width image beneath the headline. Recommended: 1600×900px landscape.",
-          },
-        },
-      ],
-    },
-
-    // ── Mission section ───────────────────────────────────────
-    {
-      name: "mission",
-      type: "group",
-      label: "Mission Section",
-      fields: [
-        {
-          name: "label",
-          type: "text",
-          label: "Section Label",
-          defaultValue: "What we believe",
-        },
-        {
-          name: "statement",
-          type: "textarea",
-          label: "Mission Statement",
-          defaultValue:
-            "Our mission is to connect people with products that are made thoughtfully, priced fairly, and built to last.",
-          admin: { rows: 3 },
-        },
-        {
-          name: "pillars",
-          type: "array",
-          label: "Value Pillars",
-          maxRows: 4,
-          admin: {
-            description: "Three or four short value statements shown as cards.",
-            initCollapsed: true,
-          },
+          name: "hero",
+          label: "1 · Hero",
+          description: "Top of the page: eyebrow, headline, subtext, then a full-width image.",
           fields: [
             {
-              name: "title",
+              name: "eyebrow",
               type: "text",
-              label: "Title",
-              required: true,
+              label: "Eyebrow Text",
+              defaultValue: "Our story",
+              admin: {
+                description: "Small uppercase label above the headline.",
+              },
             },
             {
-              name: "description",
+              name: "headline",
+              type: "text",
+              label: "Headline",
+              required: true,
+              defaultValue: "Beauty that sees you",
+              admin: {
+                description: "Large display headline. Keep under 6 words.",
+              },
+            },
+            {
+              name: "subtext",
               type: "textarea",
-              label: "Description",
-              admin: { rows: 2 },
+              label: "Subtext",
+              defaultValue: "At bkglamm, beauty isn't about covering up — it's about showing up. Every client who walks through the door is met with the same thing: undivided attention, honest care, and hands that know what they're doing. No shortcuts. No settling. Just results that make you want to look in the mirror twice.",
+              admin: { rows: 3 },
+            },
+            {
+              name: "image",
+              type: "upload",
+              relationTo: "media",
+              label: "Hero Image",
+              admin: {
+                description: "Full-width image beneath the headline. Recommended: 1600×900px landscape.",
+              },
             },
           ],
         },
-      ],
-    },
-
-    // ── Stats row ─────────────────────────────────────────────
-    {
-      name: "stats",
-      type: "array",
-      label: "Stats / Numbers",
-      maxRows: 4,
-      admin: {
-        description: "Numbers that tell your story — e.g. '500+ Products', '12,000 Customers'.",
-        initCollapsed: true,
-      },
-      fields: [
         {
-          type: "row",
+          label: "2 · Stats",
+          description: "The row of numbers between the two divider lines. Leave empty to hide the row.",
           fields: [
             {
-              name: "value",
-              type: "text",
-              label: "Value",
-              required: true,
+              name: "stats",
+              type: "array",
+              label: "Stats / Numbers",
+              maxRows: 4,
               admin: {
-                width: "40%",
-                description: 'e.g. "500+"',
+                description: "Numbers that tell your story — e.g. '100+ Clients', '2+ Years of experience'.",
+                initCollapsed: true,
               },
+              fields: [
+                {
+                  type: "row",
+                  fields: [
+                    {
+                      name: "value",
+                      type: "text",
+                      label: "Value",
+                      required: true,
+                      admin: {
+                        width: "40%",
+                        description: 'e.g. "100+"',
+                      },
+                    },
+                    {
+                      name: "label",
+                      type: "text",
+                      label: "Label",
+                      required: true,
+                      admin: {
+                        width: "60%",
+                        description: 'e.g. "Clients"',
+                      },
+                    },
+                  ],
+                },
+              ],
             },
+          ],
+        },
+        {
+          name: "mission",
+          label: "3 · Mission",
+          description: "Section label, mission statement, then the value cards.",
+          fields: [
             {
               name: "label",
               type: "text",
-              label: "Label",
-              required: true,
+              label: "Section Label",
+              defaultValue: "This is only the beginning",
+            },
+            {
+              name: "statement",
+              type: "textarea",
+              label: "Mission Statement",
+              defaultValue: "Every client served is a lesson. Every booking is practice for something larger. The vision goes beyond a single chair in a single room. bkglamm is doing what it's always done — making people feel exactly like themselves, beautifully so.",
+              admin: { rows: 3 },
+            },
+            {
+              name: "pillars",
+              type: "array",
+              label: "Value Pillars",
+              maxRows: 4,
               admin: {
-                width: "60%",
-                description: 'e.g. "Products curated"',
+                description: "Three or four short value statements shown as cards.",
+                initCollapsed: true,
               },
+              fields: [
+                {
+                  name: "title",
+                  type: "text",
+                  label: "Title",
+                  required: true,
+                },
+                {
+                  name: "description",
+                  type: "textarea",
+                  label: "Description",
+                  admin: { rows: 2 },
+                },
+              ],
             },
           ],
         },
-      ],
-    },
-
-    // ── Team section ──────────────────────────────────────────
-    {
-      name: "team",
-      type: "group",
-      label: "Team Section",
-      admin: {
-        description: "Optional. Leave members empty to hide this section.",
-      },
-      fields: [
         {
-          name: "label",
-          type: "text",
-          label: "Section Label",
-          defaultValue: "The people behind it",
-        },
-        {
-          name: "headline",
-          type: "text",
-          label: "Headline",
-          defaultValue: "Built by a small team with big taste.",
-        },
-        {
-          name: "members",
-          type: "array",
-          label: "Team Members",
-          maxRows: 8,
-          admin: { initCollapsed: true },
+          name: "team",
+          label: "4 · Team",
+          description: "Optional. Leave members empty to hide this section.",
           fields: [
             {
-              name: "photo",
-              type: "upload",
-              relationTo: "media",
-              label: "Photo",
+              name: "label",
+              type: "text",
+              label: "Section Label",
+              defaultValue: "The people behind it",
+            },
+            {
+              name: "headline",
+              type: "text",
+              label: "Headline",
+              defaultValue: "Meet the team",
+            },
+            {
+              name: "members",
+              type: "array",
+              label: "Team Members",
+              maxRows: 8,
+              admin: { initCollapsed: true },
+              fields: [
+                {
+                  name: "photo",
+                  type: "upload",
+                  relationTo: "media",
+                  label: "Photo",
+                },
+                {
+                  type: "row",
+                  fields: [
+                    {
+                      name: "name",
+                      type: "text",
+                      label: "Name",
+                      required: true,
+                      admin: { width: "50%" },
+                    },
+                    {
+                      name: "role",
+                      type: "text",
+                      label: "Role / Title",
+                      admin: { width: "50%" },
+                    },
+                  ],
+                },
+                {
+                  name: "bio",
+                  type: "textarea",
+                  label: "Short Bio",
+                  admin: { rows: 2 },
+                },
+              ],
+            },
+          ],
+        },
+        {
+          name: "cta",
+          label: "5 · Bottom call to action",
+          description: "The closing banner with a button, just above the footer.",
+          fields: [
+            {
+              name: "headline",
+              type: "text",
+              label: "Headline",
+              defaultValue: "Ready to become a bk babe?",
+            },
+            {
+              name: "subtext",
+              type: "text",
+              label: "Subtext",
+              defaultValue: "Select your look and book today.",
             },
             {
               type: "row",
               fields: [
                 {
-                  name: "name",
+                  name: "buttonLabel",
                   type: "text",
-                  label: "Name",
-                  required: true,
+                  label: "Button Label",
+                  defaultValue: "Book now",
                   admin: { width: "50%" },
                 },
                 {
-                  name: "role",
+                  name: "buttonHref",
                   type: "text",
-                  label: "Role / Title",
+                  label: "Button URL",
+                  defaultValue: "/shop",
                   admin: { width: "50%" },
                 },
               ],
-            },
-            {
-              name: "bio",
-              type: "textarea",
-              label: "Short Bio",
-              admin: { rows: 2 },
-            },
-          ],
-        },
-      ],
-    },
-
-    // ── CTA section ───────────────────────────────────────────
-    {
-      name: "cta",
-      type: "group",
-      label: "Bottom CTA Section",
-      fields: [
-        {
-          name: "headline",
-          type: "text",
-          label: "Headline",
-          defaultValue: "Ready to explore the catalog?",
-        },
-        {
-          name: "subtext",
-          type: "text",
-          label: "Subtext",
-          defaultValue: "Browse products curated for real life.",
-        },
-        {
-          type: "row",
-          fields: [
-            {
-              name: "buttonLabel",
-              type: "text",
-              label: "Button Label",
-              defaultValue: "Shop now",
-              admin: { width: "50%" },
-            },
-            {
-              name: "buttonHref",
-              type: "text",
-              label: "Button URL",
-              defaultValue: "/shop",
-              admin: { width: "50%" },
             },
           ],
         },

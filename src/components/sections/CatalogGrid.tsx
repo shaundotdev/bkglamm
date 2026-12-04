@@ -107,7 +107,7 @@ function EmptyState() {
         No products yet
       </p>
       <p className="font-body text-sm max-w-xs" style={{ color: "#9a8470" }}>
-        Add products in the admin panel — they'll appear here automatically.
+        Add products in the admin panel — they’ll appear here automatically.
       </p>
     </div>
   );
