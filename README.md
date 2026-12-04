@@ -157,35 +157,26 @@ After changing fields, collections or globals:
 npm run migrate:create my_change   # writes src/migrations/<date>_my_change.ts
 ```
 
-Read the generated file before using it. SQLite drops a column by rebuilding its
-table; make sure `PRAGMA foreign_keys=OFF` wraps the whole migration, or rebuilding a
-table can clear rows that reference it (see the note at the top of
-`20261204_120859_remove_unused_features.ts`). If the command stops to ask whether a
+Read the generated file before using it. **Vercel runs `payload migrate` on every
+deploy** (the build command is `npm run payload migrate && npm run build`), so pushing
+a migration applies it to production. If a migration rebuilds tables (SQLite drops a
+column by copying the table), it must run as one script with foreign keys off: on
+Turso each `db.run()` is a separate HTTP request, so a `PRAGMA foreign_keys=OFF` in
+its own `db.run()` does not apply to the next statement, and rebuilding a table can
+then clear rows that reference it. Copy the `runAtomically` pattern from
+`20261204_120859_remove_unused_features.ts`. Test a migration against a copy of the
+production database (Turso → Download SQLite File) with
+`DATABASE_URL=file:./copy.db npm run migrate` before pushing it. If the command stops to ask whether a
 table was renamed, split the change into two migrations (removals first, then
 additions). Commit the migration with the code change.
 
-To apply migrations to production, point `DATABASE_URL` and `DATABASE_AUTH_TOKEN`
-at it in your shell (not in a committed file) and run:
+To check or run migrations by hand, point `DATABASE_URL` and `DATABASE_AUTH_TOKEN`
+at the database in your shell (not in a committed file) and run:
 
 ```bash
 npm run migrate:status   # what has run, what is pending
 npm run migrate          # run the pending ones
 ```
-
-Run this before (or right after) deploying code that needs the new schema.
-
-**First time on an existing database:** if the database was originally set up by
-running `npm run dev` against it, `migrate:status` will show the first migration
-(`20260504_104834`) as not run even though its tables exist. Running it would fail
-with "table already exists". Record it as done instead, once, then run `migrate`:
-
-```sql
-INSERT INTO payload_migrations (name, batch, updated_at, created_at)
-VALUES ('20260504_104834', 1, datetime('now'), datetime('now'));
-```
-
-(Turso dashboard → your database → SQL console, or `turso db shell <database>`.)
-Back up the database first (Turso dashboard → Backups, or `turso db shell <db> .dump > backup.sql`).
 
 ---
 
