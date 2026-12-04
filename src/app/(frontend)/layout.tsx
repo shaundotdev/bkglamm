@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Outfit } from "next/font/google";
 import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
 import "./globals.css";
@@ -8,20 +7,11 @@ import "./globals.css";
 // layout from Payload, so the two never nest <html> inside each other and the
 // site's Tailwind styles don't leak into the admin.
 
-const display = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-const body = Outfit({
-  subsets: ["latin"],
-  weight: ["300", "400", "500"],
-  variable: "--font-body",
-  display: "swap",
-});
+// Fonts load from Google Fonts in the page, not with next/font: next/font/google
+// fetches them during the build, and that fails in Turbopack builds on Vercel.
+// The family names are used in globals.css (--font-display, --font-body).
+const GOOGLE_FONTS =
+  "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Outfit:wght@300;400;500&display=swap";
 
 export const metadata: Metadata = {
   title: {
@@ -41,7 +31,12 @@ export default function FrontendLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="stylesheet" href={GOOGLE_FONTS} />
+      </head>
       <body className="antialiased bg-[#0e0b08] text-[#f0e6d3]">
         <Navbar />
         {children}
