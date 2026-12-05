@@ -148,7 +148,7 @@ export default async function Hero() {
           </div>
         )}
         <h1
-          className="font-display font-normal text-foreground/90 leading-none tracking-tight"
+          className="font-hero font-normal text-foreground/90 leading-none tracking-tight"
           style={{ fontSize: "clamp(3.2rem, 8vw, 6.5rem)" }}
         >
           {headline}

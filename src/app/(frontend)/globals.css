@@ -4,6 +4,7 @@
 @theme {
   --font-display: 'Cormorant Garamond', serif;
   --font-body:    'Outfit', sans-serif;
+  --font-hero:    'Kalnia', serif;   /* home page hero headline */
 
   --color-bg:           #0e0b08;
   --color-surface:      #1a1510;

@@ -11,7 +11,7 @@ import "./globals.css";
 // fetches them during the build, and that fails in Turbopack builds on Vercel.
 // The family names are used in globals.css (--font-display, --font-body).
 const GOOGLE_FONTS =
-  "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Outfit:wght@300;400;500&display=swap";
+  "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Outfit:wght@300;400;500&family=Kalnia:wght@400&display=swap";
 
 export const metadata: Metadata = {
   title: {
