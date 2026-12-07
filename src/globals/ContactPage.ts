@@ -8,12 +8,13 @@ const ContactPage: GlobalConfig = {
   label: "Contact page",
   admin: {
     group: false, // listed by src/admin/SiteNav
-    description: "Everything on the /contact page. Tabs follow the page from top to bottom.",
+    description: "The contact section: a heading, then a card for each way to reach you. Tabs follow the section from top to bottom.",
     preview: () => "/contact",
   },
   hooks: {
     // Refresh the pages that show this as soon as it is saved.
-    afterChange: [revalidateGlobal("/contact")],
+    // "/" too: the home page can show this as a section.
+    afterChange: [revalidateGlobal("/contact", "/")],
   },
   fields: [
     {
@@ -22,7 +23,7 @@ const ContactPage: GlobalConfig = {
         {
           name: "header",
           label: "1 · Heading",
-          description: "The large heading at the top of the page.",
+          description: "The large heading. Your social profiles show as round buttons beside it.",
           fields: [
             {
               name: "heading",
@@ -36,12 +37,12 @@ const ContactPage: GlobalConfig = {
           name: "details",
           label: "2 · Contact details",
           description:
-            "The left-hand column. Any detail left blank is hidden from the page.",
+            "Each detail you fill in becomes a card; blank ones are hidden. The WhatsApp card uses the number set under \"Book Now button\".",
           fields: [
             {
               name: "title",
               type: "text",
-              label: "Section Title",
+              label: "Small text above the heading",
               defaultValue: "Contact Information",
             },
             {
@@ -81,7 +82,7 @@ const ContactPage: GlobalConfig = {
                 { platform: "instagram", url: "https://www.instagram.com/bkglamm/" },
                 { platform: "tiktok", url: "https://www.tiktok.com/@bkglamm" },
               ],
-              admin: { description: "Shown as links under the phone number." },
+              admin: { description: "Each becomes a card (showing the @handle from the URL) and a round button beside the heading." },
               fields: [
                 {
                   type: "row",
@@ -116,17 +117,17 @@ const ContactPage: GlobalConfig = {
         },
         {
           name: "map",
-          label: "3 · Map",
-          description: "The map under the contact details.",
+          label: "3 · Studio location",
+          description: "Shown as the Studio card, which opens the place in Google Maps.",
           fields: [
             {
               name: "location",
               type: "text",
-              label: "Map Location",
+              label: "Studio location",
               defaultValue: "Gaborone, Botswana",
               admin: {
                 description:
-                  "An address or place name, as you would type it into Google Maps. Leave blank to hide the map.",
+                  "An address or place name, as you would type it into Google Maps. Leave blank to hide the card.",
               },
             },
           ],
@@ -135,7 +136,7 @@ const ContactPage: GlobalConfig = {
           name: "form",
           label: "4 · Message form",
           description:
-            "The right-hand column. The form needs a Web3Forms access key to send messages; without one, a WhatsApp button is shown instead.",
+            "An optional message form under the cards. It appears only once a Web3Forms access key is set.",
           fields: [
             {
               name: "title",
@@ -186,8 +187,7 @@ const ContactPage: GlobalConfig = {
               label: "WhatsApp Button Text",
               defaultValue: "Message us on WhatsApp",
               admin: {
-                description:
-                  'Shown instead of the form while no access key is set. Opens the number from "Book Now button".',
+                hidden: true, // no longer shown: WhatsApp is a card now
               },
             },
           ],

@@ -1,35 +1,94 @@
 @import "tailwindcss";
 
 /* ── BKGlamm theme tokens ────────────────────────────────────── */
-@theme {
+/* White first, brown second, gold accents. Every color on the site
+   comes from the variables in :root, so change them here. Utilities
+   read the variables (inline), so a scoped block such as .theme-brown
+   can re-color a whole section. */
+@theme inline {
   --font-display: 'Cormorant Garamond', serif;
   --font-body:    'Outfit', sans-serif;
   --font-hero:    'Kalnia', serif;   /* home page hero headline */
 
-  --color-bg:           #0e0b08;
-  --color-surface:      #1a1510;
-  --color-surface-alt:  #221c14;
-  --color-surface-card: #1f1810;
-  --color-border:       #2e2419;
-  --color-border-light: #3d3020;
-  --color-gold:         #c9a96e;
-  --color-gold-muted:   #8a6e3e;
-  --color-gold-subtle:  #3d2e18;
-  --color-text:         #f0e6d3;
-  --color-text-muted:   #9a8470;
-  --color-text-faint:   #5a4e42;
+  --color-bg:           var(--bg);
+  --color-surface:      var(--surface);
+  --color-surface-alt:  var(--surface-alt);
+  --color-surface-card: var(--surface-card);
+  --color-border:       var(--border);
+  --color-border-light: var(--border-light);
+  --color-brown:        var(--brown);
+  --color-brown-dark:   var(--brown-dark);
+  --color-gold:         var(--gold);
+  --color-gold-bright:  var(--gold-bright);
+  --color-gold-muted:   var(--gold-muted);
+  --color-gold-subtle:  var(--gold-subtle);
+  --color-text:         var(--text);
+  --color-text-muted:   var(--text-muted);
+  --color-text-faint:   var(--text-faint);
+  --color-error:        var(--error);
+  --color-on-brown:     var(--on-brown);
+
+  /* shadcn-style names used by the hero */
+  --color-background:         var(--bg);
+  --color-foreground:         var(--text);
+  --color-primary:            var(--brown);
+  --color-primary-foreground: var(--on-brown);
+  --color-muted-foreground:   var(--text-muted);
 }
 
 :root {
-  --bg:          #0e0b08;
-  --surface:     #1a1510;
-  --border:      #2e2419;
-  --gold:        #c9a96e;
-  --gold-muted:  #8a6e3e;
-  --gold-subtle: #3d2e18;
-  --text:        #f0e6d3;
-  --text-muted:  #9a8470;
-  --text-faint:  #5a4e42;
+  --bg:           #ffffff;
+  --surface:      #faf6f0;
+  --surface-alt:  #f3ece1;
+  --surface-card: #fbf8f3;
+  --border:       #ebe2d5;
+  --border-light: #dccdb7;
+
+  --brown:        #5c3a21;   /* solid buttons, brown accents */
+  --brown-dark:   #432a17;
+  --on-brown:     #ffffff;
+
+  --gold:         #9a7536;   /* gold text: prices, links, hovers */
+  --gold-bright:  var(--gold);   /* gold fills: badges, dots, glows */
+  --gold-muted:   #8c6a33;   /* small gold labels */
+  --gold-subtle:  #f3e9d6;   /* pale gold tint */
+
+  --text:         #3a2618;   /* deep brown body text */
+  --text-muted:   #7a5f4a;
+  --text-faint:   #988270;
+  --error:        #b91c1c;
+}
+
+/* Deep-brown surfaces (footer, booking card): same variable names, dark
+   values. Solid "brown" buttons and selections turn gold here, with dark
+   text, so they still stand out. */
+.theme-brown {
+  --bg:           #3a2618;
+  --surface:      #432c1c;
+  --surface-alt:  #4b3221;
+  --surface-card: #432c1c;
+  --border:       #56392a;
+  --border-light: #6a4a35;
+  --gold:         #d4b37a;
+  --gold-bright:  #d4b37a;
+  --gold-muted:   #c6a46c;
+  --gold-subtle:  #56402a;
+  --text:         #f6efe4;
+  --text-muted:   #cdbba6;
+  --text-faint:   #a08a75;
+  --brown:        #d4b37a;
+  --brown-dark:   #e2c58f;
+  --on-brown:     #3a2618;
+  --error:        #f2b8a8;
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+/* Hero over a photo or video (dark overlay): light text */
+.theme-photo {
+  --text:       #ffffff;
+  --text-muted: #e9dfd2;
+  --gold:       #d4b37a;
 }
 
 /* ── Base resets ─────────────────────────────────────────────── */
@@ -43,8 +102,8 @@
   }
 
   body {
-    background-color: #0e0b08;
-    color: #f0e6d3;
+    background-color: var(--bg);
+    color: var(--text);
     font-family: var(--font-body);
     line-height: 1.6;
   }
@@ -52,60 +111,60 @@
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
     line-height: 1.1;
-    color: #f0e6d3;
+    color: var(--text);
   }
 
   button { cursor: pointer; border: none; background: none; }
 
   :focus-visible {
-    outline: 1.5px solid #c9a96e;
+    outline: 1.5px solid var(--gold);
     outline-offset: 3px;
     border-radius: 4px;
   }
   :focus:not(:focus-visible) { outline: none; }
 
   ::-webkit-scrollbar { width: 5px; }
-  ::-webkit-scrollbar-track { background: #0e0b08; }
-  ::-webkit-scrollbar-thumb { background: #2e2419; border-radius: 9999px; }
-  ::-webkit-scrollbar-thumb:hover { background: #3d2e18; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 9999px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gold-muted); }
 
   img, video { max-width: 100%; height: auto; display: block; }
   a { color: inherit; text-decoration: none; }
 
-  ::selection { background: #3d2e18; color: #c9a96e; }
+  ::selection { background: var(--gold-subtle); color: var(--text); }
 }
 
 /* ── Utility classes ─────────────────────────────────────────── */
 @layer utilities {
 
-  /* Glass — warm dark */
+  /* Glass — frosted white */
   .glass {
-    background: rgba(14, 11, 8, 0.75);
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(201, 169, 110, 0.15);
+    border: 1px solid color-mix(in srgb, var(--gold-bright) 25%, transparent);
   }
 
   /* Nav links */
   .hover-gold {
-    color: #9a8470;
+    color: var(--text-muted);
     transition: color 0.2s;
   }
-  .hover-gold:hover { color: #c9a96e; }
+  .hover-gold:hover { color: var(--gold); }
 
   /* Footer links */
   .hover-gold-muted {
-    color: #9a8470;
+    color: var(--text-muted);
     transition: color 0.2s;
   }
-  .hover-gold-muted:hover { color: #c9a96e; }
+  .hover-gold-muted:hover { color: var(--gold); }
 
   /* Faint links (back arrows, bottom bar) */
   .hover-gold-faint {
-    color: #5a4e42;
+    color: var(--text-faint);
     transition: color 0.2s;
   }
-  .hover-gold-faint:hover { color: #9a8470; }
+  .hover-gold-faint:hover { color: var(--text-muted); }
 
   /* Gold outlined pill button */
   .btn-gold-outline {
@@ -116,33 +175,33 @@
     font-weight: 500;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #c9a96e;
-    border: 1px solid rgba(201, 169, 110, 0.4);
+    color: var(--gold);
+    border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
     background: transparent;
     padding: 0.7rem 1.8rem;
     border-radius: 9999px;
     transition: background 0.2s, border-color 0.2s;
   }
   .btn-gold-outline:hover {
-    background: rgba(201, 169, 110, 0.08);
-    border-color: rgba(201, 169, 110, 0.7);
+    background: color-mix(in srgb, var(--gold-bright) 12%, transparent);
+    border-color: color-mix(in srgb, var(--gold) 75%, transparent);
   }
 
   /* Pillar cards */
   .card-warm {
-    background: #1a1510;
-    border: 1px solid #2e2419;
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 1rem;
     transition: border-color 0.2s;
   }
-  .card-warm:hover { border-color: #3d3020; }
+  .card-warm:hover { border-color: var(--border-light); }
 
   /* Social icon links */
   .hover-social {
-    color: #5a4e42;
+    color: var(--text-faint);
     transition: color 0.2s;
   }
-  .hover-social:hover { color: #c9a96e; }
+  .hover-social:hover { color: var(--gold); }
 
   /* Scrollbar hide */
   .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
@@ -150,15 +209,31 @@
 
   /* ── Back link hover (gold) ── */
   .hover-gold-back {
-    color: #5a4e42;
+    color: var(--text-faint);
     transition: color 0.2s;
   }
   .hover-gold-back:hover {
-    color: #c9a96e;
+    color: var(--gold);
   }
 }
 
 /* ── Animations ──────────────────────────────────────────────── */
+/* Card stack (CardStackCarousel): the card leaving the front flies out to
+   its side while still on top, drops behind, then settles into its resting
+   place. --fly and --rest are set on each card. Two identical names so the
+   animation replays on every shuffle. */
+@keyframes stack-shuffle-a {
+  0%   { transform: translateX(0) rotate(0deg) scale(1); z-index: 30; }
+  45%  { transform: var(--fly); z-index: 30; }
+  55%  { z-index: 5; }
+  100% { transform: var(--rest); z-index: 20; }
+}
+@keyframes stack-shuffle-b {
+  0%   { transform: translateX(0) rotate(0deg) scale(1); z-index: 30; }
+  45%  { transform: var(--fly); z-index: 30; }
+  55%  { z-index: 5; }
+  100% { transform: var(--rest); z-index: 20; }
+}
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(20px); }
   to   { opacity: 1; transform: translateY(0); }

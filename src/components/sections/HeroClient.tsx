@@ -8,6 +8,7 @@ type OverlayOpacity = "light" | "medium" | "heavy";
 interface HeroClientProps {
   backgroundType:  BackgroundType;
   videoUrl?:       string;
+  posterUrl?:      string;
   overlayOpacity?: OverlayOpacity;
   colors?: {
     topRight:    string;
@@ -26,6 +27,7 @@ const overlayMap: Record<OverlayOpacity, string> = {
 export default function HeroClient({
   backgroundType,
   videoUrl,
+  posterUrl,
   overlayOpacity = "medium",
   colors,
 }: HeroClientProps) {
@@ -88,6 +90,7 @@ export default function HeroClient({
         <video
           ref={videoRef}
           src={videoUrl}
+          poster={posterUrl}
           autoPlay
           muted
           loop

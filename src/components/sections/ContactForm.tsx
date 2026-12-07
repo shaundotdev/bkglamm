@@ -134,7 +134,7 @@ export default function ContactForm({ accessKey, subject, successMessage, errorM
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full flex items-center justify-center gap-2 bg-gold hover:bg-gold-muted text-bg font-body font-medium py-3 px-6 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full flex items-center justify-center gap-2 bg-brown hover:bg-brown-dark text-bg font-body font-medium py-3 px-6 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {isSubmitting ? (
           <>

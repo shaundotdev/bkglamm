@@ -52,17 +52,17 @@ export default function NavbarClient({ logo, links, cta }: NavbarClientProps) {
         <nav
           className="w-full max-w-5xl flex items-center justify-between px-6 md:px-8 py-3 md:py-3.5 rounded-full"
           style={{
-            background: "rgba(14, 11, 8, 0.65)",
+            background: "color-mix(in srgb, var(--bg) 80%, transparent)",
             backdropFilter: "blur(20px)",
             WebkitBackdropFilter: "blur(20px)",
-            border: "1px solid rgba(201, 169, 110, 0.25)",
+            border: "1px solid color-mix(in srgb, var(--gold) 25%, transparent)",
           }}
         >
           {/* Brand */}
           <Link
             href="/"
             className="font-display text-[1.05rem] md:text-[1.1rem] font-semibold tracking-wide transition-colors"
-            style={{ color: "#c9a96e" }}
+            style={{ color: "var(--gold)" }}
           >
             {logo}
           </Link>
@@ -70,15 +70,15 @@ export default function NavbarClient({ logo, links, cta }: NavbarClientProps) {
           {/* Desktop links */}
           <ul className="hidden md:flex items-center gap-9">
             {links.map((link) => (
-              <li key={link.href}>
+              <li key={`${link.href}-${link.label}`}>
                 <Link
                   href={link.href}
                   target={link.openInNewTab ? "_blank" : undefined}
                   rel={link.openInNewTab ? "noopener noreferrer" : undefined}
                   className="text-[0.72rem] font-body font-normal tracking-[0.1em] uppercase transition-colors"
-                  style={{ color: "rgba(240, 230, 211, 0.55)" }}
-                  onMouseEnter={e => (e.currentTarget.style.color = "#c9a96e")}
-                  onMouseLeave={e => (e.currentTarget.style.color = "rgba(240, 230, 211, 0.55)")}
+                  style={{ color: "color-mix(in srgb, var(--text) 75%, transparent)" }}
+                  onMouseEnter={e => (e.currentTarget.style.color = "var(--gold)")}
+                  onMouseLeave={e => (e.currentTarget.style.color = "color-mix(in srgb, var(--text) 75%, transparent)")}
                 >
                   {link.label}
                 </Link>
@@ -91,17 +91,17 @@ export default function NavbarClient({ logo, links, cta }: NavbarClientProps) {
             href={cta.href}
             className="hidden md:inline-flex items-center font-body text-[0.72rem] font-semibold tracking-[0.1em] uppercase px-5 py-2.5 rounded-full transition-all"
             style={{
-              color: "#c9a96e",
-              border: "1px solid rgba(201, 169, 110, 0.5)",
+              color: "var(--gold)",
+              border: "1px solid color-mix(in srgb, var(--gold) 50%, transparent)",
               background: "transparent",
             }}
             onMouseEnter={e => {
-              (e.currentTarget as HTMLElement).style.background = "rgba(201, 169, 110, 0.1)";
-              (e.currentTarget as HTMLElement).style.borderColor = "rgba(201, 169, 110, 0.8)";
+              (e.currentTarget as HTMLElement).style.background = "color-mix(in srgb, var(--gold) 10%, transparent)";
+              (e.currentTarget as HTMLElement).style.borderColor = "color-mix(in srgb, var(--gold) 80%, transparent)";
             }}
             onMouseLeave={e => {
               (e.currentTarget as HTMLElement).style.background = "transparent";
-              (e.currentTarget as HTMLElement).style.borderColor = "rgba(201, 169, 110, 0.5)";
+              (e.currentTarget as HTMLElement).style.borderColor = "color-mix(in srgb, var(--gold) 50%, transparent)";
             }}
           >
             {cta.label}
@@ -110,7 +110,7 @@ export default function NavbarClient({ logo, links, cta }: NavbarClientProps) {
           {/* Mobile toggle */}
           <button
             className="md:hidden p-1 transition-colors"
-            style={{ color: "#c9a96e" }}
+            style={{ color: "var(--gold)" }}
             onClick={() => setOpen(!open)}
             aria-label="Toggle menu"
             aria-expanded={open}
@@ -126,19 +126,19 @@ export default function NavbarClient({ logo, links, cta }: NavbarClientProps) {
           "fixed inset-0 z-40 flex flex-col pt-24 px-8 gap-6 md:hidden transition-all duration-300",
           open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         )}
-        style={{ background: "rgba(10, 8, 5, 0.97)", backdropFilter: "blur(24px)" }}
+        style={{ background: "color-mix(in srgb, var(--bg) 97%, transparent)", backdropFilter: "blur(24px)" }}
       >
         {links.map((link, i) => (
           <Link
-            key={link.href}
+            key={`${link.href}-${i}`}
             href={link.href}
             className="font-display text-3xl font-light transition-colors"
             style={{
-              color: "rgba(240, 230, 211, 0.7)",
+              color: "color-mix(in srgb, var(--text) 85%, transparent)",
               transitionDelay: open ? `${i * 40}ms` : "0ms",
             }}
-            onMouseEnter={e => (e.currentTarget.style.color = "#c9a96e")}
-            onMouseLeave={e => (e.currentTarget.style.color = "rgba(240, 230, 211, 0.7)")}
+            onMouseEnter={e => (e.currentTarget.style.color = "var(--gold)")}
+            onMouseLeave={e => (e.currentTarget.style.color = "color-mix(in srgb, var(--text) 85%, transparent)")}
             onClick={() => setOpen(false)}
           >
             {link.label}
@@ -148,8 +148,8 @@ export default function NavbarClient({ logo, links, cta }: NavbarClientProps) {
           href={cta.href}
           className="mt-4 inline-flex self-start font-body text-sm tracking-widest uppercase font-medium px-6 py-3 rounded-full"
           style={{
-            color: "#c9a96e",
-            border: "1px solid rgba(201, 169, 110, 0.4)",
+            color: "var(--gold)",
+            border: "1px solid color-mix(in srgb, var(--gold) 40%, transparent)",
           }}
           onClick={() => setOpen(false)}
         >

@@ -31,6 +31,28 @@ export const Media: CollectionConfig = {
       name: 'alt',
       type: 'text',
     },
+    // Videos only: a still shown while the clip loads (and instead of it on
+    // slow connections). Captured automatically in the browser by the panel
+    // below when a video is saved; the panel can also pick another frame.
+    {
+      name: 'poster',
+      type: 'upload',
+      relationTo: 'media',
+      label: 'Poster (still from the video)',
+      filterOptions: { mimeType: { contains: 'image' } },
+      admin: {
+        condition: (data) => String(data?.mimeType ?? '').startsWith('video/'),
+        description: 'Made automatically from the video. Pick a different frame below, or choose any image.',
+      },
+    },
+    {
+      name: 'posterTool',
+      type: 'ui',
+      admin: {
+        condition: (data) => String(data?.mimeType ?? '').startsWith('video/'),
+        components: { Field: '@/admin/VideoPoster#VideoPoster' },
+      },
+    },
   ],
   upload: {
     staticDir: path.resolve(dirname, '../../public/media'),

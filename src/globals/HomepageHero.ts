@@ -21,14 +21,8 @@ const HomepageHero: GlobalConfig = {
       tabs: [
         {
           label: "Text & buttons",
-          description: "From top to bottom: badge, headline, two buttons, then the scroll cue at the bottom edge.",
+          description: "From top to bottom: headline, subtext, two buttons, then the scroll cue at the bottom edge.",
           fields: [
-            {
-              name: "badge",
-              type: "text",
-              label: "Pill Badge Text",
-              admin: { description: "Animated pill above the headline. Leave blank to hide." },
-            },
             {
               name: "headline",
               type: "text",
@@ -36,6 +30,13 @@ const HomepageHero: GlobalConfig = {
               required: true,
               defaultValue: "bkglamm.",
               admin: { description: "Large display text. Keep under 5 words." },
+            },
+            {
+              // Stored as "badge" (it used to be a pill above the headline).
+              name: "badge",
+              type: "text",
+              label: "Subtext",
+              admin: { description: "A short line under the headline. Leave blank to hide." },
             },
             {
               name: "primaryCta",
@@ -90,6 +91,7 @@ const HomepageHero: GlobalConfig = {
                 { label: "Gradient (colour blobs)", value: "gradient" },
                 { label: "Image",                   value: "image"    },
                 { label: "Video",                   value: "video"    },
+                { label: "Portrait split (3 clips)", value: "split"   },
               ],
               admin: {
                 description: "Choose what fills the hero background. Upload your media below after selecting.",
@@ -114,6 +116,47 @@ const HomepageHero: GlobalConfig = {
               },
             },
             {
+              name: "splitClips",
+              type: "array",
+              label: "Portrait clips",
+              labels: { singular: "Clip", plural: "Clips" },
+              maxRows: 3,
+              admin: {
+                description:
+                  "Three vertical clips side by side, left to right (phones show only the middle one). For a fast page: MP4, portrait (9:16), 720×1280 or smaller, 5–10 seconds, no sound, under about 4 MB each. Each clip shows a still from itself instantly while it loads (and instead of the clip on slow connections); the still is made automatically when the video is uploaded.",
+                condition: (_, siblingData) => siblingData?.backgroundType === "split",
+              },
+              validate: (value: unknown, { siblingData }: { siblingData: Record<string, unknown> }) => {
+                if (siblingData?.backgroundType !== "split") return true;
+                const rows = Array.isArray(value) ? value.length : 0;
+                return rows >= 1 || "Add at least one clip (three for the full split).";
+              },
+              fields: [
+                {
+                  type: "row",
+                  fields: [
+                    {
+                      name: "video",
+                      type: "upload",
+                      relationTo: "media",
+                      label: "Clip",
+                      required: true,
+                      filterOptions: { mimeType: { contains: "video" } },
+                      admin: { width: "50%" },
+                    },
+                    {
+                      name: "poster",
+                      type: "upload",
+                      relationTo: "media",
+                      label: "Poster image",
+                      filterOptions: { mimeType: { contains: "image" } },
+                      admin: { width: "50%", description: "Optional. Leave empty to use the still saved with the video automatically." },
+                    },
+                  ],
+                },
+              ],
+            },
+            {
               name: "overlayOpacity",
               type: "select",
               label: "Dark Overlay Intensity",
@@ -124,8 +167,8 @@ const HomepageHero: GlobalConfig = {
                 { label: "Heavy  (75%)", value: "heavy"  },
               ],
               admin: {
-                description: "Darkens the image or video so the text stays readable.",
-                condition: (_, siblingData) => siblingData?.backgroundType === "image" || siblingData?.backgroundType === "video",
+                description: "Darkens the image, video or clips so the text stays readable.",
+                condition: (_, siblingData) => ["image", "video", "split"].includes(siblingData?.backgroundType),
               },
             },
             {

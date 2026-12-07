@@ -37,7 +37,7 @@ export default function FrontendLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="stylesheet" href={GOOGLE_FONTS} />
       </head>
-      <body className="antialiased bg-[#0e0b08] text-[#f0e6d3]">
+      <body className="antialiased bg-bg text-text">
         <Navbar />
         {children}
         <Footer />

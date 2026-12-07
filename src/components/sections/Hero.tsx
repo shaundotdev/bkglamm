@@ -3,14 +3,16 @@ import config from "@payload-config";
 import Image from "next/image";
 import Link from "next/link";
 import HeroClient from "./HeroClient";
+import HeroSplit, { type SplitClip } from "./HeroSplit";
 
-type BackgroundType  = "gradient" | "image" | "video";
+type BackgroundType  = "gradient" | "image" | "video" | "split";
 type OverlayOpacity  = "light" | "medium" | "heavy";
 
 interface HeroData {
   backgroundType:   BackgroundType;
   backgroundImage?: { url?: string; alt?: string } | null;
-  backgroundVideo?: { url?: string }               | null;
+  backgroundVideo?: { url?: string; poster?: { url?: string } | number | null } | null;
+  splitClips:       SplitClip[];
   overlayOpacity:   OverlayOpacity;
   gradientColors: {
     topRight:    string;
@@ -29,6 +31,7 @@ const FALLBACK: HeroData = {
   backgroundType:  "gradient",
   backgroundImage: null,
   backgroundVideo: null,
+  splitClips:      [],
   overlayOpacity:  "medium",
   gradientColors: {
     topRight:    "#C9962A",
@@ -39,7 +42,7 @@ const FALLBACK: HeroData = {
   headline:     "bkglamm.",
   badge:        "",
   scrollLabel:  "Scroll",
-  primaryCta:   { label: "Browse the catalog", href: "/shop"  },
+  primaryCta:   { label: "Book an appointment", href: "/book" },
   secondaryCta: { label: "Learn more",          href: "/about" },
 };
 
@@ -48,7 +51,8 @@ async function getHeroData(): Promise<HeroData> {
     const payload = await getPayload({ config });
     const data    = await payload.findGlobal({
       slug:  "homepage-hero",
-      depth: 1,
+      // 2 so each video's own poster (media.poster) comes back too.
+      depth: 2,
     });
 
     return {
@@ -56,6 +60,16 @@ async function getHeroData(): Promise<HeroData> {
       overlayOpacity:  (data.overlayOpacity  as OverlayOpacity)  || "medium",
       backgroundImage: (data.backgroundImage as any)             ?? null,
       backgroundVideo: (data.backgroundVideo as any)             ?? null,
+      splitClips: (data.splitClips ?? [])
+        .map((c) => ({
+          videoUrl:  typeof c?.video  === "object" ? c.video?.url  ?? null : null,
+          // A poster picked here wins; otherwise the still saved with the video.
+          posterUrl:
+            (typeof c?.poster === "object" ? c.poster?.url : null) ??
+            (typeof c?.video === "object" && typeof c.video?.poster === "object" ? c.video.poster?.url : null) ??
+            null,
+        }))
+        .filter((c) => c.videoUrl || c.posterUrl),
       gradientColors: {
         topRight:    data.gradientColors?.topRight    || FALLBACK.gradientColors.topRight,
         bottomLeft:  data.gradientColors?.bottomLeft  || FALLBACK.gradientColors.bottomLeft,
@@ -92,6 +106,7 @@ export default async function Hero() {
     backgroundType,
     backgroundImage,
     backgroundVideo,
+    splitClips,
     overlayOpacity,
     gradientColors,
     headline,
@@ -103,10 +118,12 @@ export default async function Hero() {
 
   const imageUrl = backgroundImage?.url ?? null;
   const videoUrl = backgroundVideo?.url ?? null;
+  const videoPoster =
+    typeof backgroundVideo?.poster === "object" ? backgroundVideo.poster?.url ?? undefined : undefined;
   const imageAlt = backgroundImage?.alt ?? headline;
 
   return (
-    <section className="relative min-h-screen bg-background overflow-hidden flex flex-col items-center justify-end pb-36">
+    <section className={`${backgroundType === "gradient" ? "" : "theme-photo "}relative min-h-screen bg-background overflow-hidden flex flex-col items-center justify-end pb-36`}>
 
       {backgroundType === "image" && imageUrl && (
         <>
@@ -129,30 +146,35 @@ export default async function Hero() {
         </>
       )}
 
+      {backgroundType === "split" && splitClips.length > 0 && (
+        <>
+          <HeroSplit clips={splitClips} />
+          <div className={`absolute inset-0 z-[1] pointer-events-none ${overlayMap[overlayOpacity]}`} />
+        </>
+      )}
+
       {(backgroundType === "gradient" || backgroundType === "video") && (
         <HeroClient
           backgroundType={backgroundType}
           videoUrl={videoUrl ?? undefined}
+          posterUrl={videoPoster}
           overlayOpacity={overlayOpacity}
           colors={gradientColors}
         />
       )}
 
       <div className="relative z-10 text-center px-6 mb-20 space-y-6">
-        {badge && (
-          <div className="flex justify-center">
-            <span className="inline-flex items-center gap-2 bg-primary/10 backdrop-blur border border-primary/20 text-primary-foreground/70 text-[0.68rem] font-body font-medium tracking-[0.1em] uppercase px-4 py-1.5 rounded-full">
-              <span className="w-1.5 h-1.5 rounded-full bg-primary/60 animate-pulse" />
-              {badge}
-            </span>
-          </div>
-        )}
         <h1
           className="font-hero font-normal text-foreground/90 leading-none tracking-tight"
           style={{ fontSize: "clamp(3.2rem, 8vw, 6.5rem)" }}
         >
           {headline}
         </h1>
+        {badge && (
+          <p className="font-body font-light text-muted-foreground text-base md:text-lg tracking-wide max-w-xl mx-auto">
+            {badge}
+          </p>
+        )}
       </div>
 
       {scrollLabel && (

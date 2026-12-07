@@ -24,6 +24,7 @@ export type SitePage = {
 }
 
 const NAVIGATION = '/globals/navigation'
+const HOME = '/globals/home-page'
 const HERO = '/globals/homepage-hero'
 const PRODUCTS = '/collections/products'
 const CATEGORIES = '/collections/categories'
@@ -31,6 +32,9 @@ const BOOKING = '/globals/site-settings'
 const ABOUT = '/globals/about-page'
 const CONTACT = '/globals/contact-page'
 const FOOTER = '/globals/site-footer'
+const SERVICES = '/collections/services'
+const BOOKINGS = '/collections/bookings'
+const BOOKING_SETTINGS = '/globals/booking-settings'
 
 export const header: SitePage = {
   id: 'header',
@@ -45,12 +49,16 @@ export const pages: SitePage[] = [
     label: 'Home page',
     view: '/',
     nav: [
+      { label: 'Sections & order', edit: HOME },
       { label: 'Hero', edit: HERO },
       { label: 'Product grid', edit: PRODUCTS },
     ],
     blocks: [
-      { label: 'Hero', hint: 'Background, badge, headline, buttons', edit: HERO },
+      { label: 'Sections & order', hint: 'Which sections show, top to bottom', edit: HOME },
+      { label: 'Hero', hint: 'Background, headline, subtext, buttons', edit: HERO },
       { label: 'Product grid', hint: 'Published products, featured first', edit: PRODUCTS },
+      { label: 'Appointment booking', hint: 'Services, hours, deposit', edit: SERVICES },
+      { label: 'About, Contact', hint: 'Optional; edited on their own pages', edit: HOME },
     ],
   },
   {
@@ -80,6 +88,22 @@ export const pages: SitePage[] = [
       { label: 'Mission', edit: ABOUT },
       { label: 'Team', edit: ABOUT },
       { label: 'Bottom call to action', edit: ABOUT },
+    ],
+  },
+  {
+    id: 'appointments',
+    label: 'Appointments',
+    view: '/book',
+    nav: [
+      { label: 'Bookings', edit: BOOKINGS },
+      { label: 'Services & prices', edit: SERVICES },
+      { label: 'Hours & settings', edit: BOOKING_SETTINGS },
+    ],
+    blocks: [
+      { label: 'Service list', hint: 'Price list, grouped by heading', edit: SERVICES },
+      { label: 'Date & time', hint: 'Open days, hours, closed days', edit: BOOKING_SETTINGS },
+      { label: 'Customer details', hint: 'Bookings arrive as Pending', edit: BOOKINGS },
+      { label: 'Deposit & confirmation', hint: 'Deposit %, WhatsApp hand-off', edit: BOOKING_SETTINGS },
     ],
   },
   {

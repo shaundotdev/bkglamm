@@ -14,7 +14,8 @@ const AboutPage: GlobalConfig = {
   },
   hooks: {
     // Refresh the pages that show this as soon as it is saved.
-    afterChange: [revalidateGlobal("/about")],
+    // "/" too: the home page can show this as a section.
+    afterChange: [revalidateGlobal("/about", "/")],
   },
   fields: [
     {
@@ -23,7 +24,7 @@ const AboutPage: GlobalConfig = {
         {
           name: "hero",
           label: "1 · Hero",
-          description: "Top of the page: eyebrow, headline, subtext, then a full-width image.",
+          description: "Top of the page: eyebrow, headline and subtext on the left, image carousel on the right.",
           fields: [
             {
               name: "eyebrow",
@@ -52,12 +53,26 @@ const AboutPage: GlobalConfig = {
               admin: { rows: 3 },
             },
             {
+              name: "images",
+              type: "upload",
+              relationTo: "media",
+              hasMany: true,
+              label: "Images",
+              admin: {
+                description: "Portrait carousel to the right of the headline. It moves to the next image every 5 seconds; drag to reorder. Recommended: 1200×1500px portrait (4:5).",
+              },
+            },
+            {
+              // The single image this page had before the carousel. Only shown in
+              // the admin while it still holds an image, and used on the page only
+              // when Images is empty.
               name: "image",
               type: "upload",
               relationTo: "media",
-              label: "Hero Image",
+              label: "Old single image",
               admin: {
-                description: "Full-width image beneath the headline. Recommended: 1600×900px landscape.",
+                condition: (_, siblingData) => Boolean(siblingData?.image),
+                description: "Replaced by Images above. Add this picture there if you want to keep it, then clear this field.",
               },
             },
           ],

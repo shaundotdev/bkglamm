@@ -21,7 +21,7 @@ const SiteFooter: GlobalConfig = {
       tabs: [
         {
           label: "Brand column",
-          description: "The left-hand column: brand name, tagline, and social icons underneath.",
+          description: "The left of the footer: brand name and tagline. Social links appear at the end of the row of links.",
           fields: [
             {
               name: "brandName",
@@ -47,7 +47,7 @@ const SiteFooter: GlobalConfig = {
               maxRows: 6,
               admin: {
                 description:
-                  "Shown as icon links in the footer. Supported platforms: instagram, twitter, facebook, tiktok, linkedin, youtube.",
+                  "Shown by name (Instagram, TikTok…) at the end of the row of links.",
                 initCollapsed: true,
               },
               fields: [
@@ -84,7 +84,7 @@ const SiteFooter: GlobalConfig = {
         },
         {
           label: "Link columns",
-          description: "The columns of links to the right of the brand column.",
+          description: "Links shown in one row on the right. Leave empty to use the same links as the navbar.",
           fields: [
             {
               name: "columns",
@@ -93,7 +93,7 @@ const SiteFooter: GlobalConfig = {
               minRows: 1,
               maxRows: 4,
               admin: {
-                description: "Each column has a heading and a list of links. Drag to reorder.",
+                description: "The links of every column are shown in one row, in order; column headings are not shown. Leave empty to use the navbar's links.",
                 initCollapsed: true,
               },
               fields: [
@@ -161,7 +161,7 @@ const SiteFooter: GlobalConfig = {
               label: "Bottom Bar Links",
               maxRows: 4,
               admin: {
-                description: "Small links in the bottom bar — Privacy Policy, Terms, etc.",
+                description: "Extra links such as Terms or Refund Policy, added after the main links in the same row.",
                 initCollapsed: true,
               },
               fields: [

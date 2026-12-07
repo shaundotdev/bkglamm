@@ -84,14 +84,14 @@ export default async function ProductPage({
   const isOnSale = product.compareAtPrice && product.compareAtPrice > product.price;
 
   return (
-    <main className="min-h-screen pt-28 pb-24" style={{ background: "#0e0b08" }}>
+    <main className="min-h-screen pt-28 pb-24" style={{ background: "var(--bg)" }}>
       <div className="max-w-6xl mx-auto px-6 lg:px-10">
         {/* Back link – pure CSS hover (no event handlers) */}
         <Link
-          href="/shop"
+          href="/"
           className="inline-flex items-center gap-2 font-body text-[0.75rem] tracking-widest uppercase mb-12 transition-colors hover-gold-back"
         >
-          ← Back to catalog
+          ← Back home
         </Link>
 
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-start">
@@ -99,7 +99,7 @@ export default async function ProductPage({
           <div className="space-y-3">
             <div
               className="relative aspect-[4/5] rounded-2xl overflow-hidden"
-              style={{ background: "#1a1510", border: "1px solid #2e2419" }}
+              style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
             >
               <Image
                 src={primaryImage}
@@ -116,7 +116,7 @@ export default async function ProductPage({
                   <div
                     key={i}
                     className="relative shrink-0 w-20 h-24 rounded-xl overflow-hidden"
-                    style={{ background: "#1a1510", border: "1px solid #2e2419" }}
+                    style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
                   >
                     <Image
                       src={img?.image?.url ?? img?.image ?? ""}
@@ -138,7 +138,7 @@ export default async function ProductPage({
               {categoryLabel && (
                 <span
                   className="text-[0.65rem] font-body font-semibold tracking-[0.12em] uppercase px-2.5 py-1 rounded-full"
-                  style={{ color: "#8a6e3e", border: "1px solid rgba(138,110,62,0.3)" }}
+                  style={{ color: "var(--gold-muted)", border: "1px solid color-mix(in srgb, var(--gold-muted) 30%, transparent)" }}
                 >
                   {categoryLabel}
                 </span>
@@ -146,7 +146,7 @@ export default async function ProductPage({
               {product.featured && (
                 <span
                   className="text-[0.65rem] font-body font-semibold tracking-[0.12em] uppercase px-2.5 py-1 rounded-full"
-                  style={{ color: "#c9a96e", border: "1px solid rgba(201,169,110,0.25)" }}
+                  style={{ color: "var(--gold)", border: "1px solid color-mix(in srgb, var(--gold) 25%, transparent)" }}
                 >
                   Featured
                 </span>
@@ -155,9 +155,9 @@ export default async function ProductPage({
                 <span
                   className="text-[0.65rem] font-body font-semibold tracking-[0.12em] uppercase px-2.5 py-1 rounded-full"
                   style={{
-                    color: "#c9a96e",
-                    border: "1px solid rgba(201,169,110,0.3)",
-                    background: "rgba(201,169,110,0.08)",
+                    color: "var(--gold)",
+                    border: "1px solid color-mix(in srgb, var(--gold) 30%, transparent)",
+                    background: "color-mix(in srgb, var(--gold) 8%, transparent)",
                   }}
                 >
                   On sale
@@ -168,25 +168,25 @@ export default async function ProductPage({
             {/* Name */}
             <h1
               className="font-display text-4xl md:text-5xl font-normal leading-tight"
-              style={{ color: "#f0e6d3" }}
+              style={{ color: "var(--text)" }}
             >
               {product.name}
             </h1>
 
             {/* Price */}
             <div className="flex items-baseline gap-3">
-              <span className="font-body text-2xl font-medium" style={{ color: "#c9a96e" }}>
+              <span className="font-body text-2xl font-medium" style={{ color: "var(--gold)" }}>
                 P{product.price.toFixed(2)}
               </span>
               {isOnSale && (
                 <>
                   <span
                     className="font-body text-lg line-through"
-                    style={{ color: "#5a4e42" }}
+                    style={{ color: "var(--text-faint)" }}
                   >
                     P{product.compareAtPrice.toFixed(2)}
                   </span>
-                  <span className="font-body text-sm" style={{ color: "#8a6e3e" }}>
+                  <span className="font-body text-sm" style={{ color: "var(--gold-muted)" }}>
                     Save P{(product.compareAtPrice - product.price).toFixed(2)}
                   </span>
                 </>
@@ -195,20 +195,20 @@ export default async function ProductPage({
 
             {/* Description */}
             {product.description && (
-              <p className="font-body text-base leading-relaxed" style={{ color: "#9a8470" }}>
+              <p className="font-body text-base leading-relaxed" style={{ color: "var(--text-muted)" }}>
                 {product.description}
               </p>
             )}
 
-            <div style={{ borderTop: "1px solid #2e2419" }} />
+            <div style={{ borderTop: "1px solid var(--border)" }} />
 
             {/* Stock */}
             <div className="flex items-center gap-2">
               <span
                 className="w-2 h-2 rounded-full"
-                style={{ background: product.stock > 0 ? "#c9a96e" : "#3d3020" }}
+                style={{ background: product.stock > 0 ? "var(--gold)" : "var(--border-light)" }}
               />
-              <p className="font-body text-sm" style={{ color: "#9a8470" }}>
+              <p className="font-body text-sm" style={{ color: "var(--text-muted)" }}>
                 {product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}
               </p>
             </div>
@@ -229,7 +229,7 @@ export default async function ProductPage({
                   <span
                     key={i}
                     className="font-body text-[0.65rem] tracking-widest uppercase px-2.5 py-1 rounded-full"
-                    style={{ color: "#5a4e42", border: "1px solid #2e2419" }}
+                    style={{ color: "var(--text-faint)", border: "1px solid var(--border)" }}
                   >
                     {t.tag}
                   </span>

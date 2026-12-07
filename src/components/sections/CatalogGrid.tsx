@@ -2,6 +2,7 @@ import { getPayload } from "payload";
 import config from "@payload-config";
 import Image from "next/image";
 import Link from "next/link";
+import ErrorActions from "@/components/ui/ErrorActions";
 
 // ── Types ─────────────────────────────────────────────────────
 interface MediaObject {
@@ -80,20 +81,20 @@ function formatPrice(price: number): string {
   return `P${price.toFixed(2)}`;
 }
 
-// ── Empty state – using product page palette ──────────────────
+// ── Empty state: no published products yet ──────────────────
 function EmptyState() {
   return (
     <div className="flex flex-col items-center justify-center py-40 text-center">
       <div
         className="w-14 h-14 rounded-2xl flex items-center justify-center mb-6"
-        style={{ background: "#1a1510", border: "1px solid #2e2419" }}
+        style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
       >
         <svg
           className="w-6 h-6"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
-          style={{ color: "#8a6e3e" }}
+          style={{ color: "var(--gold-muted)" }}
         >
           <path
             strokeLinecap="round"
@@ -103,12 +104,13 @@ function EmptyState() {
           />
         </svg>
       </div>
-      <p className="font-display text-2xl mb-2 drop-shadow" style={{ color: "#f0e6d3" }}>
-        No products yet
+      <p className="font-display text-2xl mb-2 drop-shadow" style={{ color: "var(--text)" }}>
+        New looks coming soon
       </p>
-      <p className="font-body text-sm max-w-xs" style={{ color: "#9a8470" }}>
-        Add products in the admin panel — they’ll appear here automatically.
+      <p className="font-body text-sm max-w-xs" style={{ color: "var(--text-muted)" }}>
+        In the meantime, book your appointment and we&rsquo;ll create a look for you.
       </p>
+      <ErrorActions className="mt-6" showHome={false} />
     </div>
   );
 }
@@ -125,8 +127,8 @@ function ProductCard({ product }: { product: Product }) {
       <div
         className="relative overflow-hidden rounded-2xl transition-all duration-300 aspect-[3/4]"
         style={{
-          background: "#1a1510",
-          border: "1px solid #2e2419",
+          background: "var(--surface)",
+          border: "1px solid var(--border)",
         }}
       >
         <Image
@@ -147,8 +149,8 @@ function ProductCard({ product }: { product: Product }) {
 
         {isOnSale && (
           <div
-            className="absolute top-3 left-3 text-white text-[0.6rem] font-body font-semibold tracking-widest uppercase px-2.5 py-1 rounded-full shadow-lg"
-            style={{ background: "#c9a96e", color: "#0e0b08" }}
+            className="absolute top-3 left-3 text-[0.6rem] font-body font-semibold tracking-widest uppercase px-2.5 py-1 rounded-full shadow-lg"
+            style={{ background: "var(--gold-bright)", color: "var(--text)" }}
           >
             Sale
           </div>
@@ -157,7 +159,7 @@ function ProductCard({ product }: { product: Product }) {
         {product.featured && !isOnSale && (
           <div
             className="absolute top-3 left-3 text-[0.6rem] font-body font-semibold tracking-widest uppercase px-2.5 py-1 rounded-full shadow-lg"
-            style={{ background: "#c9a96e", color: "#0e0b08" }}
+            style={{ background: "var(--gold-bright)", color: "var(--text)" }}
           >
             Featured
           </div>
@@ -166,7 +168,7 @@ function ProductCard({ product }: { product: Product }) {
         <div className="absolute inset-x-0 bottom-4 flex justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
           <span
             className="text-[0.68rem] font-body tracking-widest uppercase px-5 py-2 rounded-full whitespace-nowrap shadow-lg"
-            style={{ background: "#0e0b08cc", backdropFilter: "blur(8px)", color: "#c9a96e", border: "1px solid #c9a96e40" }}
+            style={{ background: "color-mix(in srgb, var(--bg) 85%, transparent)", backdropFilter: "blur(8px)", color: "var(--gold)", border: "1px solid color-mix(in srgb, var(--gold) 30%, transparent)" }}
           >
             View product
           </span>
@@ -177,28 +179,28 @@ function ProductCard({ product }: { product: Product }) {
         {categoryLabel && (
           <span
             className="inline-block text-[0.62rem] font-body font-semibold tracking-[0.12em] uppercase px-2.5 py-0.5 rounded-full"
-            style={{ color: "#8a6e3e", border: "1px solid rgba(138,110,62,0.3)" }}
+            style={{ color: "var(--gold-muted)", border: "1px solid color-mix(in srgb, var(--gold-muted) 30%, transparent)" }}
           >
             {categoryLabel}
           </span>
         )}
         <p
-          className="font-display text-[1.1rem] font-normal leading-snug drop-shadow-sm transition-colors group-hover:text-[#c9a96e]"
-          style={{ color: "#f0e6d3" }}
+          className="font-display text-[1.1rem] font-normal leading-snug drop-shadow-sm transition-colors group-hover:text-gold"
+          style={{ color: "var(--text)" }}
         >
           {product.name}
         </p>
         {product.description && (
-          <p className="font-body text-[0.8rem] leading-relaxed line-clamp-2" style={{ color: "#9a8470" }}>
+          <p className="font-body text-[0.8rem] leading-relaxed line-clamp-2" style={{ color: "var(--text-muted)" }}>
             {product.description}
           </p>
         )}
         <div className="flex items-center gap-2.5 pt-0.5">
-          <span className="font-body text-sm" style={{ color: "#c9a96e" }}>
+          <span className="font-body text-sm" style={{ color: "var(--gold)" }}>
             {formatPrice(product.price)}
           </span>
           {isOnSale && (
-            <span className="font-body text-sm line-through" style={{ color: "#5a4e42" }}>
+            <span className="font-body text-sm line-through" style={{ color: "var(--text-faint)" }}>
               {formatPrice(product.compareAtPrice!)}
             </span>
           )}
@@ -212,18 +214,23 @@ function ProductCard({ product }: { product: Product }) {
 export default async function CatalogGrid() {
   const products = await getProducts();
 
-  if (products.length === 0) return <EmptyState />;
+  if (products.length === 0)
+    return (
+      <section id="catalog" className="scroll-mt-24">
+        <EmptyState />
+      </section>
+    );
 
   const leftCol = products.filter((_, i) => i % 2 === 0);
   const rightCol = products.filter((_, i) => i % 2 !== 0);
 
   return (
-  <section className="w-full px-6 lg:px-10 py-24">
+  <section id="catalog" className="scroll-mt-24 w-full px-6 lg:px-10 py-24">
     <div className="max-w-2xl mx-auto flex h-64 items-center justify-center">
       <div className="space-y-2 text-center">
         <h2
           className="font-display text-4xl md:text-7xl font-bold leading-none drop-shadow-lg"
-          style={{ color: "#c9a96e" }}
+          style={{ color: "var(--gold)" }}
         >
           our look book
         </h2>

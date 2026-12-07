@@ -69,6 +69,8 @@ export interface Config {
   collections: {
     products: Product;
     categories: Category;
+    services: Service;
+    bookings: Booking;
     media: Media;
     users: User;
     'payload-kv': PayloadKv;
@@ -80,6 +82,8 @@ export interface Config {
   collectionsSelect: {
     products: ProductsSelect<false> | ProductsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    services: ServicesSelect<false> | ServicesSelect<true>;
+    bookings: BookingsSelect<false> | BookingsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -93,19 +97,23 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     navigation: Navigation;
+    'home-page': HomePage;
     'homepage-hero': HomepageHero;
     'about-page': AboutPage;
     'contact-page': ContactPage;
     'site-footer': SiteFooter;
     'site-settings': SiteSetting;
+    'booking-settings': BookingSetting;
   };
   globalsSelect: {
     navigation: NavigationSelect<false> | NavigationSelect<true>;
+    'home-page': HomePageSelect<false> | HomePageSelect<true>;
     'homepage-hero': HomepageHeroSelect<false> | HomepageHeroSelect<true>;
     'about-page': AboutPageSelect<false> | AboutPageSelect<true>;
     'contact-page': ContactPageSelect<false> | ContactPageSelect<true>;
     'site-footer': SiteFooterSelect<false> | SiteFooterSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    'booking-settings': BookingSettingsSelect<false> | BookingSettingsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -208,6 +216,10 @@ export interface Product {
 export interface Media {
   id: number;
   alt?: string | null;
+  /**
+   * Made automatically from the video. Pick a different frame below, or choose any image.
+   */
+  poster?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -296,6 +308,70 @@ export interface Category {
   createdAt: string;
 }
 /**
+ * The options customers can book, grouped under their heading. Drag rows to change the order on the site. Untick Active to hide one without deleting it.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services".
+ */
+export interface Service {
+  id: number;
+  _order?: string | null;
+  name: string;
+  /**
+   * Services with the same heading are listed together, e.g. "Instudio BK babe beat" or "Bridals".
+   */
+  group: string;
+  price: number;
+  /**
+   * How long the appointment blocks the calendar.
+   */
+  durationMinutes: number;
+  /**
+   * Optional short note shown under the name.
+   */
+  description?: string | null;
+  /**
+   * Optional. Earliest start time, even before opening hours.
+   */
+  availableFrom?: string | null;
+  /**
+   * Optional. Leave both empty to use the opening hours.
+   */
+  availableUntil?: string | null;
+  /**
+   * Shown on the site and bookable.
+   */
+  active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Appointments booked on the site. New ones arrive as Pending: confirm them once the deposit is in. Cancelled bookings free their time slot again.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bookings".
+ */
+export interface Booking {
+  id: number;
+  title?: string | null;
+  status: 'pending' | 'confirmed' | 'completed' | 'cancelled';
+  depositPaid?: boolean | null;
+  reference?: string | null;
+  date: string;
+  time: string;
+  endTime?: string | null;
+  service: number | Service;
+  serviceName?: string | null;
+  price?: number | null;
+  durationMinutes?: number | null;
+  customerName: string;
+  phone: string;
+  email?: string | null;
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * People who can log in to this admin. Not shown on the site.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -354,6 +430,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'categories';
         value: number | Category;
+      } | null)
+    | ({
+        relationTo: 'services';
+        value: number | Service;
+      } | null)
+    | ({
+        relationTo: 'bookings';
+        value: number | Booking;
       } | null)
     | ({
         relationTo: 'media';
@@ -448,10 +532,51 @@ export interface CategoriesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services_select".
+ */
+export interface ServicesSelect<T extends boolean = true> {
+  _order?: T;
+  name?: T;
+  group?: T;
+  price?: T;
+  durationMinutes?: T;
+  description?: T;
+  availableFrom?: T;
+  availableUntil?: T;
+  active?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bookings_select".
+ */
+export interface BookingsSelect<T extends boolean = true> {
+  title?: T;
+  status?: T;
+  depositPaid?: T;
+  reference?: T;
+  date?: T;
+  time?: T;
+  endTime?: T;
+  service?: T;
+  serviceName?: T;
+  price?: T;
+  durationMinutes?: T;
+  customerName?: T;
+  phone?: T;
+  email?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  poster?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -614,13 +739,17 @@ export interface Navigation {
    */
   logo?: string | null;
   /**
-   * Add, remove, or reorder navigation links. Drag to reorder.
+   * Drag to reorder. Pick a section for each link, or leave Section empty to link to any URL.
    */
   links?:
     | {
+        /**
+         * Links to this section on the home page, or to its own page if it isn't on the home page. Leave empty to enter a URL instead.
+         */
+        section?: ('hero' | 'catalog' | 'booking' | 'about' | 'contact') | null;
         label: string;
         /**
-         * e.g. /shop or https://example.com
+         * Only used when Section is empty. e.g. /shop or https://example.com
          */
         href: string;
         openInNewTab?: boolean | null;
@@ -631,9 +760,30 @@ export interface Navigation {
    * The button shown on the right side of the navbar.
    */
   cta?: {
+    /**
+     * Links to this section on the home page, or to its own page if it isn't on the home page. Leave empty to enter a URL instead.
+     */
+    section?: ('hero' | 'catalog' | 'booking' | 'about' | 'contact') | null;
     label?: string | null;
     href?: string | null;
   };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The sections of the home page, top to bottom. Drag the rows to rearrange them, add a row to show another section, or remove a row to leave it off the home page. About and Contact keep their own pages either way.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-page".
+ */
+export interface HomePage {
+  id: number;
+  sections?:
+    | {
+        section: 'hero' | 'catalog' | 'booking' | 'about' | 'contact';
+        id?: string | null;
+      }[]
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -646,13 +796,13 @@ export interface Navigation {
 export interface HomepageHero {
   id: number;
   /**
-   * Animated pill above the headline. Leave blank to hide.
-   */
-  badge?: string | null;
-  /**
    * Large display text. Keep under 5 words.
    */
   headline: string;
+  /**
+   * A short line under the headline. Leave blank to hide.
+   */
+  badge?: string | null;
   /**
    * The filled button under the headline.
    */
@@ -674,11 +824,24 @@ export interface HomepageHero {
   /**
    * Choose what fills the hero background. Upload your media below after selecting.
    */
-  backgroundType: 'gradient' | 'image' | 'video';
+  backgroundType: 'gradient' | 'image' | 'video' | 'split';
   backgroundImage?: (number | null) | Media;
   backgroundVideo?: (number | null) | Media;
   /**
-   * Darkens the image or video so the text stays readable.
+   * Three vertical clips side by side, left to right (phones show only the middle one). For a fast page: MP4, portrait (9:16), 720×1280 or smaller, 5–10 seconds, no sound, under about 4 MB each. Each clip shows a still from itself instantly while it loads (and instead of the clip on slow connections); the still is made automatically when the video is uploaded.
+   */
+  splitClips?:
+    | {
+        video: number | Media;
+        /**
+         * Optional. Leave empty to use the still saved with the video automatically.
+         */
+        poster?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Darkens the image, video or clips so the text stays readable.
    */
   overlayOpacity?: ('light' | 'medium' | 'heavy') | null;
   /**
@@ -712,7 +875,11 @@ export interface AboutPage {
     headline: string;
     subtext?: string | null;
     /**
-     * Full-width image beneath the headline. Recommended: 1600×900px landscape.
+     * Portrait carousel to the right of the headline. It moves to the next image every 5 seconds; drag to reorder. Recommended: 1200×1500px portrait (4:5).
+     */
+    images?: (number | Media)[] | null;
+    /**
+     * Replaced by Images above. Add this picture there if you want to keep it, then clear this field.
      */
     image?: (number | null) | Media;
   };
@@ -769,7 +936,7 @@ export interface AboutPage {
   createdAt?: string | null;
 }
 /**
- * Everything on the /contact page. Tabs follow the page from top to bottom.
+ * The contact section: a heading, then a card for each way to reach you. Tabs follow the section from top to bottom.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contact-page".
@@ -791,7 +958,7 @@ export interface ContactPage {
      */
     phone?: string | null;
     /**
-     * Shown as links under the phone number.
+     * Each becomes a card (showing the @handle from the URL) and a round button beside the heading.
      */
     socials?:
       | {
@@ -803,7 +970,7 @@ export interface ContactPage {
   };
   map?: {
     /**
-     * An address or place name, as you would type it into Google Maps. Leave blank to hide the map.
+     * An address or place name, as you would type it into Google Maps. Leave blank to hide the card.
      */
     location?: string | null;
   };
@@ -819,9 +986,6 @@ export interface ContactPage {
     emailSubject?: string | null;
     successMessage?: string | null;
     errorMessage?: string | null;
-    /**
-     * Shown instead of the form while no access key is set. Opens the number from "Book Now button".
-     */
     whatsappPrompt?: string | null;
   };
   updatedAt?: string | null;
@@ -844,7 +1008,7 @@ export interface SiteFooter {
    */
   tagline?: string | null;
   /**
-   * Shown as icon links in the footer. Supported platforms: instagram, twitter, facebook, tiktok, linkedin, youtube.
+   * Shown by name (Instagram, TikTok…) at the end of the row of links.
    */
   socials?:
     | {
@@ -854,7 +1018,7 @@ export interface SiteFooter {
       }[]
     | null;
   /**
-   * Each column has a heading and a list of links. Drag to reorder.
+   * The links of every column are shown in one row, in order; column headings are not shown. Leave empty to use the navbar's links.
    */
   columns?:
     | {
@@ -875,7 +1039,7 @@ export interface SiteFooter {
    */
   copyrightText?: string | null;
   /**
-   * Small links in the bottom bar — Privacy Policy, Terms, etc.
+   * Extra links such as Terms or Refund Policy, added after the main links in the same row.
    */
   bottomLinks?:
     | {
@@ -888,7 +1052,7 @@ export interface SiteFooter {
   createdAt?: string | null;
 }
 /**
- * The WhatsApp number behind the Book Now button on every product page, and the WhatsApp button on the Contact page.
+ * The WhatsApp number behind the Book Now button on every product page, the deposit hand-off after booking, and the WhatsApp card in the contact section.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
@@ -905,6 +1069,55 @@ export interface SiteSetting {
   createdAt?: string | null;
 }
 /**
+ * When customers can book, and the text of the booking section. Times are Gaborone time.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "booking-settings".
+ */
+export interface BookingSetting {
+  id: number;
+  openDays: ('mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun')[];
+  openingTime: string;
+  /**
+   * Appointments must finish by this time.
+   */
+  closingTime: string;
+  slotInterval: '15' | '30' | '60';
+  bufferMinutes?: number | null;
+  /**
+   * How long in advance a booking must be made.
+   */
+  minNoticeHours?: number | null;
+  maxDaysAhead?: number | null;
+  /**
+   * Holidays or days off. Nothing can be booked on these days.
+   */
+  closedDates?:
+    | {
+        date: string;
+        reason?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Set to 0 if no deposit is needed.
+   */
+  depositPercent?: number | null;
+  /**
+   * Shown before booking and on the confirmation.
+   */
+  depositNote?: string | null;
+  eyebrow?: string | null;
+  heading?: string | null;
+  subtext?: string | null;
+  /**
+   * Shown after a customer books.
+   */
+  confirmationMessage?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "navigation_select".
  */
@@ -913,6 +1126,7 @@ export interface NavigationSelect<T extends boolean = true> {
   links?:
     | T
     | {
+        section?: T;
         label?: T;
         href?: T;
         openInNewTab?: T;
@@ -921,8 +1135,24 @@ export interface NavigationSelect<T extends boolean = true> {
   cta?:
     | T
     | {
+        section?: T;
         label?: T;
         href?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-page_select".
+ */
+export interface HomePageSelect<T extends boolean = true> {
+  sections?:
+    | T
+    | {
+        section?: T;
+        id?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -933,8 +1163,8 @@ export interface NavigationSelect<T extends boolean = true> {
  * via the `definition` "homepage-hero_select".
  */
 export interface HomepageHeroSelect<T extends boolean = true> {
-  badge?: T;
   headline?: T;
+  badge?: T;
   primaryCta?:
     | T
     | {
@@ -951,6 +1181,13 @@ export interface HomepageHeroSelect<T extends boolean = true> {
   backgroundType?: T;
   backgroundImage?: T;
   backgroundVideo?: T;
+  splitClips?:
+    | T
+    | {
+        video?: T;
+        poster?: T;
+        id?: T;
+      };
   overlayOpacity?: T;
   gradientColors?:
     | T
@@ -975,6 +1212,7 @@ export interface AboutPageSelect<T extends boolean = true> {
         eyebrow?: T;
         headline?: T;
         subtext?: T;
+        images?: T;
         image?: T;
       };
   stats?:
@@ -1116,6 +1354,35 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   whatsappNumber?: T;
   siteTitle?: T;
   siteDescription?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "booking-settings_select".
+ */
+export interface BookingSettingsSelect<T extends boolean = true> {
+  openDays?: T;
+  openingTime?: T;
+  closingTime?: T;
+  slotInterval?: T;
+  bufferMinutes?: T;
+  minNoticeHours?: T;
+  maxDaysAhead?: T;
+  closedDates?:
+    | T
+    | {
+        date?: T;
+        reason?: T;
+        id?: T;
+      };
+  depositPercent?: T;
+  depositNote?: T;
+  eyebrow?: T;
+  heading?: T;
+  subtext?: T;
+  confirmationMessage?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

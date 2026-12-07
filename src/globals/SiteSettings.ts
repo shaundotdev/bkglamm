@@ -7,12 +7,12 @@ const SiteSettings: GlobalConfig = {
   admin: {
     group: false, // listed by src/admin/SiteNav
     description:
-      "The WhatsApp number behind the Book Now button on every product page, and the WhatsApp button on the Contact page.",
+      "The WhatsApp number behind the Book Now button on every product page, the deposit hand-off after booking, and the WhatsApp card in the contact section.",
     preview: () => "/shop",
   },
   hooks: {
     // Refresh the pages that show this as soon as it is saved.
-    afterChange: [revalidateGlobal(ALL_PRODUCT_PAGES, "/contact")],
+    afterChange: [revalidateGlobal(ALL_PRODUCT_PAGES, "/contact", "/")],
   },
   fields: [
     {

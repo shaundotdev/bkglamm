@@ -76,7 +76,7 @@ export default function BookNowButton({
 
       {/* Subtext */}
       {!isOutOfStock && (
-        <p className="text-center text-[0.68rem] font-body text-white/25 leading-relaxed">
+        <p className="text-center text-[0.68rem] font-body text-text-faint leading-relaxed">
           You’ll be redirected to WhatsApp with the product details pre-filled.
         </p>
       )}
