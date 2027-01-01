@@ -28,7 +28,7 @@ const HOME = '/globals/home-page'
 const HERO = '/globals/homepage-hero'
 const PRODUCTS = '/collections/products'
 const CATEGORIES = '/collections/categories'
-const BOOKING = '/globals/site-settings'
+const WHATSAPP = '/globals/site-settings'
 const ABOUT = '/globals/about-page'
 const CONTACT = '/globals/contact-page'
 const FOOTER = '/globals/site-footer'
@@ -68,13 +68,12 @@ export const pages: SitePage[] = [
     nav: [
       { label: 'Products', edit: PRODUCTS },
       { label: 'Categories', edit: CATEGORIES },
-      { label: 'Book Now button', edit: BOOKING },
     ],
     blocks: [
       { label: 'Product grid', hint: 'Same grid as the home page', edit: PRODUCTS },
       { label: 'Product page', hint: 'Images, price, description, stock, tags', edit: PRODUCTS },
       { label: 'Category label', hint: 'Shown on each product', edit: CATEGORIES },
-      { label: 'Book Now button', hint: 'WhatsApp number it opens', edit: BOOKING },
+      { label: 'Book Now button', hint: 'Opens the appointment booking page' },
     ],
   },
   {
@@ -98,6 +97,7 @@ export const pages: SitePage[] = [
       { label: 'Bookings', edit: BOOKINGS },
       { label: 'Services & prices', edit: SERVICES },
       { label: 'Hours & settings', edit: BOOKING_SETTINGS },
+      { label: 'WhatsApp number', edit: WHATSAPP },
     ],
     blocks: [
       { label: 'Service list', hint: 'Price list, grouped by heading', edit: SERVICES },

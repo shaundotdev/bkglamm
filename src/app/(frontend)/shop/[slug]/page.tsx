@@ -4,7 +4,7 @@ import config from "@payload-config";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import BookNowButton from "@/components/ui/BookNowButton";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 export const revalidate = 60;
 
@@ -45,16 +45,6 @@ export async function generateMetadata({
   }
 }
 
-async function getWhatsappNumber(): Promise<string> {
-  try {
-    const payload = await getPayload({ config });
-    const settings = await payload.findGlobal({ slug: "site-settings" });
-    return (settings.whatsappNumber as string) || "26771234567";
-  } catch {
-    return "26771234567";
-  }
-}
-
 export default async function ProductPage({
   params,
 }: {
@@ -63,15 +53,12 @@ export default async function ProductPage({
   const { slug } = await params;
   const payload = await getPayload({ config });
 
-  const [productResult, whatsappNumber] = await Promise.all([
-    payload.find({
-      collection: "products",
-      where: { slug: { equals: slug }, status: { equals: "published" } },
-      depth: 2,
-      limit: 1,
-    }),
-    getWhatsappNumber(),
-  ]);
+  const productResult = await payload.find({
+    collection: "products",
+    where: { slug: { equals: slug }, status: { equals: "published" } },
+    depth: 2,
+    limit: 1,
+  });
 
   const product = productResult.docs[0] as any;
   if (!product) notFound();
@@ -213,14 +200,15 @@ export default async function ProductPage({
               </p>
             </div>
 
-            {/* Book Now */}
-            <BookNowButton
-              productName={product.name}
-              productPrice={product.price}
-              productSlug={product.slug}
-              whatsappNumber={whatsappNumber}
-              stock={product.stock}
-            />
+            {product.stock === 0 ? (
+              <Button type="button" size="lg" fullWidth disabled>
+                Out of stock
+              </Button>
+            ) : (
+              <Link href="/book" className={buttonVariants({ size: "lg", className: "w-full" })}>
+                Book now
+              </Link>
+            )}
 
             {/* Tags */}
             {product.tags?.length > 0 && (

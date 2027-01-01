@@ -1052,7 +1052,7 @@ export interface SiteFooter {
   createdAt?: string | null;
 }
 /**
- * The WhatsApp number behind the Book Now button on every product page, the deposit hand-off after booking, and the WhatsApp card in the contact section.
+ * The WhatsApp number for the deposit hand-off after booking and the contact section.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".

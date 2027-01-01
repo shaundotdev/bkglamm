@@ -37,7 +37,7 @@ const ContactPage: GlobalConfig = {
           name: "details",
           label: "2 · Contact details",
           description:
-            "Each detail you fill in becomes a card; blank ones are hidden. The WhatsApp card uses the number set under \"Book Now button\".",
+            "Each detail you fill in becomes a card; blank ones are hidden. The WhatsApp card uses the number set under Appointments → WhatsApp number.",
           fields: [
             {
               name: "title",

@@ -1,18 +1,18 @@
 import type { GlobalConfig } from "payload";
-import { ALL_PRODUCT_PAGES, revalidateGlobal } from "@/hooks/revalidate";
+import { revalidateGlobal } from "@/hooks/revalidate";
 
 const SiteSettings: GlobalConfig = {
   slug: "site-settings",
-  label: "Book Now button",
+  label: "WhatsApp settings",
   admin: {
     group: false, // listed by src/admin/SiteNav
     description:
-      "The WhatsApp number behind the Book Now button on every product page, the deposit hand-off after booking, and the WhatsApp card in the contact section.",
-    preview: () => "/shop",
+      "The WhatsApp number for the deposit hand-off after booking and the contact section.",
+    preview: () => "/book",
   },
   hooks: {
     // Refresh the pages that show this as soon as it is saved.
-    afterChange: [revalidateGlobal(ALL_PRODUCT_PAGES, "/contact", "/")],
+    afterChange: [revalidateGlobal("/book", "/contact", "/")],
   },
   fields: [
     {

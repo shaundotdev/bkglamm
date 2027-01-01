@@ -2,7 +2,7 @@
 
 > A beauty salon website and catalog platform built with Next.js, Payload CMS, and Tailwind CSS.
 
-Live storefront with a WhatsApp booking flow, a CMS-driven product catalog, and a full admin panel — all managed from one codebase.
+Live storefront with online appointment booking, a CMS-driven product catalog, and a full admin panel — all managed from one codebase.
 
 ---
 
@@ -14,7 +14,7 @@ Live storefront with a WhatsApp booking flow, a CMS-driven product catalog, and 
 
 - **CMS-driven everything** — navbar, hero, product catalog, about page, contact page and footer are all controlled from the admin panel
 - **Admin laid out like the site** — the admin sidebar and dashboard follow the website from top to bottom, so it's clear which part of the site each edit changes
-- **WhatsApp booking** — "Book Now" on every product page opens WhatsApp with a pre-filled message containing the product name, price, and link
+- **Online booking** — "Book Now" on product pages opens the appointment booking page
 - **Instant updates** — saving in the admin refreshes the affected pages right away, no redeploy needed
 - **Video / image hero** — background media is swappable from the admin with overlay intensity control
 
@@ -59,7 +59,7 @@ src/
 │   ├── AboutPage.ts            # About page sections
 │   ├── ContactPage.ts          # Contact page
 │   ├── SiteFooter.ts           # Footer (every page)
-│   └── SiteSettings.ts         # WhatsApp number for the Book Now buttons
+│   └── SiteSettings.ts         # WhatsApp number for booking deposits and contact
 ├── hooks/
 │   └── revalidate.ts           # Refreshes affected pages when content is saved
 ├── migrations/                 # Database schema changes, applied with `npm run migrate`
@@ -123,7 +123,7 @@ tabs follow the page from top to bottom. The **↗** button opens that page on t
 | Home page hero (text, buttons, background) | **Home page → Hero** |
 | Products (grid on Home and Shop, product pages) | **Shop & product pages → Products** — set **Status → Published** to show one |
 | Category labels on products | **Shop & product pages → Categories** |
-| WhatsApp number for Book Now | **Shop & product pages → Book Now button** (country code + number, no `+` or spaces, e.g. `26771234567`) |
+| WhatsApp number for booking deposits and contact | **Appointments → WhatsApp number** (country code + number, no `+` or spaces, e.g. `26771234567`) |
 | About page | **About page** |
 | Contact details, map, message form | **Contact page** |
 | Footer | **Footer** |
